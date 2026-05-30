@@ -1,34 +1,28 @@
 import axios from 'axios';
 
-// URL de la API (en OCI sera la IP publica que configure el equipo)
+// 1. URL base dinámica (Apunta a OCI en producción o localhost en desarrollo) [cite: 715, 736]
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
-const client = axios.create({
-  baseURL: API_BASE,
-});
+const client = axios.create({ baseURL: API_BASE });
 
-// Interceptor de peticiones: inserta el token JWT automaticamente.
-client.interceptors.request.use((config) => {
+// 2. Interceptor de Peticiones: El pasaporte digital [cite: 716, 735]
+client.interceptors.request.use(cfg => {
+  // Extraemos el JWT sagrado de la memoria para viajar seguros
   const token = localStorage.getItem('token');
-
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
+  if (token) {
+    // Inyectamos el token en las cabeceras de cada petición a la Bitácora
+    cfg.headers.Authorization = `Bearer ${token}`;
   }
-
-  return config;
+  return cfg;
 });
 
-// Interceptor de respuestas: maneja errores globales de autenticacion.
+// 3. Interceptor de Respuestas: Radar de nubes y tormentas [cite: 716, 743]
 client.interceptors.response.use(
-  (res) => res,
-  (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      window.location.href = '/login';
-    }
-
-    return Promise.reject(error);
+  res => res,
+  err => {
+    // Captura global de errores para mostrarlos bonitos en la UI de React
+    const message = err.response?.data?.message || err.message || '❌ Error de conexión con la torre de control';
+    return Promise.reject(new Error(message));
   }
 );
 
