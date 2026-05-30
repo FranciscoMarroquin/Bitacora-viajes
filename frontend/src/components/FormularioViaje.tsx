@@ -1,18 +1,31 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+// Importamos tu cliente Axios configurado con interceptores [cite: 680, 714]
+import clienteAxios from '../api/axiosClient';
 
 export default function FormularioViaje() {
-  // register enlaza los inputs al estado, handleSubmit maneja el envío [cite: 724]
-  const { register, handleSubmit } = useForm();
+  const { register, handleSubmit, reset } = useForm();
+  const [cargando, setCargando] = useState(false); // Estado para feedback visual [cite: 734]
 
-  const onSubmit = (data: any) => {
-    // Por ahora solo veremos los datos en consola. Más adelante los enviaremos al backend de Francisco/Cristian.
-    console.log("Datos del viaje listos para enviar:", data);
-    alert("¡Viaje capturado en memoria! Revisa la consola.");
+  const onSubmit = async (data: any) => {
+    setCargando(true);
+    try {
+      // Hacemos la petición POST a la ruta de viajes (asumiendo que tus compañeros la llamarán '/viajes' o '/notes') [cite: 724]
+      await clienteAxios.post('/viajes', data);
+      
+      alert("🗺️ ¡Destino guardado con éxito en tu Bitácora!");
+      reset(); // Limpiamos el formulario tras el éxito
+    } catch (error: any) {
+      // El interceptor de Axios ya normalizó este error, solo lo mostramos [cite: 680]
+      alert("❌ Error al guardar el viaje: " + error.message);
+    } finally {
+      setCargando(false);
+    }
   };
 
   return (
-    <div style={{ padding: '20px', maxWidth: '500px', margin: '0 auto', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
-      <h2 style={{ borderBottom: '2px solid #eee', paddingBottom: '10px' }}>Registrar Nuevo Destino</h2>
+    <div style={{ padding: '20px', maxWidth: '500px', margin: '0 auto', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 4px 6px rgba(241, 0, 0, 0.1)' }}>
+      <h2 style={{ borderBottom: '2px solid #ec0b0b', paddingBottom: '10px' }}>Registrar Nuevo Destino</h2>
       
       <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '20px' }}>
         
@@ -43,8 +56,17 @@ export default function FormularioViaje() {
         
         <button 
           type="submit" 
-          style={{ padding: '12px', backgroundColor: '#0066ff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>
-          Guardar Viaje
+          disabled={cargando} // Deshabilitamos el botón para evitar doble envío [cite: 743]
+          style={{ 
+            padding: '12px', 
+            backgroundColor: cargando ? '#ccc' : '#0066ff', 
+            color: 'white', 
+            border: 'none', 
+            borderRadius: '4px', 
+            cursor: cargando ? 'not-allowed' : 'pointer', 
+            fontWeight: 'bold' 
+          }}>
+          {cargando ? 'Guardando destino...' : 'Guardar Viaje'}
         </button>
       </form>
     </div>
