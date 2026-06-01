@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
 
 /* Variables Globales (Modo Claro - Tu diseño original) [cite: 102] */
@@ -45,3 +46,21 @@ body {
 
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-thumb { background-color: var(--texto-secundario); border-radius: 4px; }
+=======
+/* src/index.css */
+/* Reset global de nivel Arquitecto para eliminar bordes del navegador [cite: 39, 71] */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background-color: #f8fafc;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+/* Asegura que el padding no rompa los anchos [cite: 34] */
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+>>>>>>> ffba967 (ft: feat: implementacion nivel excelente (dark mode, search filter, metrics dashboard))

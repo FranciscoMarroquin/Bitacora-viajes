@@ -1,6 +1,7 @@
 import { useState } from 'react';
-// Importamos la instancia global de Axios [cite: 680, 714]
 import clienteAxios from '../api/axiosClient';
+// Importamos la función toast [cite: 681]
+import { toast } from 'react-toastify';
 
 interface ViajeProps {
   viaje: {
@@ -11,32 +12,30 @@ interface ViajeProps {
     fechaVisita: string;
     imagenes?: { url: string }[];
   };
-  // Propiedad obligatoria para avisarle a la lista que quite esta tarjeta de la pantalla [cite: 263]
   onEliminar: (id: string) => void;
 }
 
 export default function TarjetaViaje({ viaje, onEliminar }: ViajeProps) {
   const [eliminando, setEliminando] = useState(false);
 
-  // Función asíncrona para eliminar el destino
   const handleDelete = async () => {
+    // Para borrar, sí mantenemos el confirm nativo por seguridad antes de ejecutar la acción
     const confirmar = window.confirm(`¿Estás seguro de eliminar "${viaje.titulo}" de tu bitácora?`);
     if (!confirmar) return;
 
     setEliminando(true);
     try {
-      // Enviamos la petición DELETE a la API de Francisco/Cristian [cite: 737, 743]
       await clienteAxios.delete(`/viajes/${viaje._id}`);
-      
-      alert("✅ Destino eliminado correctamente.");
-      onEliminar(viaje._id); // Le avisamos al componente padre que quite la tarjeta
+      // REEMPLAZO: Notificación flotante de éxito [cite: 682, 750]
+      toast.success("✅ Destino eliminado de tu bitácora.");
+      onEliminar(viaje._id); 
     } catch (error: any) {
-      alert("❌ Error al eliminar: " + error.message);
-      setEliminando(false); // Solo apagamos el estado de carga si falló
+      // REEMPLAZO: Notificación flotante de error [cite: 682]
+      toast.error("❌ No se pudo eliminar: " + error.message);
+      setEliminando(false); 
     }
   };
 
-  // Fallback de imagen [cite: 744]
   const imagenUrl = viaje.imagenes && viaje.imagenes.length > 0
     ? viaje.imagenes.url
     : 'https://images.unsplash.com/photo-1488085061387-422e29b40080?auto=format&fit=crop&w=400&q=80';
