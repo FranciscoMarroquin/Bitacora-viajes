@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -35,7 +35,6 @@ export default function CrearViaje()
     {
         register,
         handleSubmit,
-        watch, 
         formState: { errors },
     } = useForm<CreateTravelFormData>(
         {
@@ -54,10 +53,8 @@ export default function CrearViaje()
         }
     );
 
-  const selectedImage = watch('image');
-
-  const onImageChange = () => {
-    const file = selectedImage?.[0];
+  const onImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
 
     if (!file) {
       setPreviewUrl('');
