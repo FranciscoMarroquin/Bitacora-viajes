@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import Login from './pages/Login';
@@ -30,5 +31,22 @@ export default function App() {
       />
       <Route path="*" element={<Navigate to="/viajes" replace />} />
     </Routes>
+=======
+import FormularioViaje from './components/FormularioViaje';
+
+export default function App() {
+  return (
+    <div style={{ fontFamily: 'system-ui, sans-serif', padding: '20px', color: '#333' }}>
+      <header style={{ textAlign: 'center', marginBottom: '30px' }}>
+        <h1>🗺️ Mi Bitácora de Viajes</h1>
+        <p>Registra y administra tus aventuras por el mundo</p>
+      </header>
+      
+      <main>
+        {/* Aquí inyectaremos nuestro formulario */}
+        <FormularioViaje />
+      </main>
+    </div>
+>>>>>>> e175130 (ft: andamiaje de UI y formulario de registro de viajes)
   );
 }
