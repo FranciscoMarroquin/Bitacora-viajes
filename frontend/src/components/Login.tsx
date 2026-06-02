@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // ==========================================
 // CÓDIGO FUSIONADO: src/pages/Login.tsx
 // ==========================================
@@ -20,6 +21,12 @@ const authSchema = z.object({
 });
 
 type AuthFormData = z.infer<typeof authSchema>;
+=======
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { toast } from 'react-toastify';
+>>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
 
 const FRASES = [
   "«El mundo es un libro y aquellos que no viajan solo leen una página.» – San Agustín",
@@ -29,6 +36,7 @@ const FRASES = [
 ];
 
 export default function Login() {
+<<<<<<< HEAD
   const navigate = useNavigate();
   const { login } = useAuth(); // Hook de Cristian [cite: 718]
   
@@ -41,6 +49,21 @@ export default function Login() {
   });
 
   // Carrusel de UI de Goytia
+=======
+  const { loginSimulado } = useAuth();
+  const navigate = useNavigate();
+  
+  // Estados para el formulario
+  const [isLogin, setIsLogin] = useState(true);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [nombre, setNombre] = useState(''); // Solo para registro
+  
+  // Estado para la frase aleatoria [cite: 142]
+  const [frase, setFrase] = useState(FRASES);
+
+  // Cambiar frase cada 5 segundos
+>>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
   useEffect(() => {
     const intervalo = setInterval(() => {
       setFrase(FRASES[Math.floor(Math.random() * FRASES.length)]);
@@ -48,6 +71,7 @@ export default function Login() {
     return () => clearInterval(intervalo);
   }, []);
 
+<<<<<<< HEAD
   // 3. Petición HTTP Real hacia la API MERN (Requisito de la rúbrica) [cite: 735]
   const onSubmit = async (data: AuthFormData) => {
     try {
@@ -106,10 +130,65 @@ export default function Login() {
             </div>
           </div>
           <div style={{ background: 'rgba(0,0,0,0.4)', padding: '20px', borderRadius: '15px', borderLeft: '4px solid #10b981', marginTop: '20px' }}>
+=======
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (isLogin) {
+      // Credenciales de prueba exclusivas del Arquitecto
+      if (email === 'goytia@viajes.com' && password === 'admin123') {
+        loginSimulado(); // En el futuro Cristian cambiará esto por el Axios de verdad
+        toast.success("✈️ ¡Bienvenido de vuelta a tu Bitácora, Arquitecto!");
+        navigate('/'); 
+      } else {
+        toast.error("❌ Credenciales incorrectas. (Usa goytia@viajes.com / admin123)");
+      }
+    } else {
+      toast.info("🛠️ El registro está en construcción por el equipo de Backend.");
+    }
+  };
+
+  const glassInput = {
+    width: '100%', padding: '15px', borderRadius: '10px', 
+    border: '1px solid rgba(255, 255, 255, 0.4)', fontSize: '1rem',
+    backgroundColor: 'rgba(255, 255, 255, 0.8)', color: '#0f172a',
+    outline: 'none', marginBottom: '15px'
+  };
+ return (
+    <div style={{
+      /* Fix de Arquitecto: Comillas dobles y comillas simples estrictas para la URL */
+      backgroundImage: "url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop')",
+      backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed',
+      minHeight: '100vh', width: '100vw', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      position: 'fixed', top: 0, left: 0, zIndex: 100
+    }}>
+      {/* Capa de oscurecimiento */}
+      <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.5)' }}></div>
+
+      {/* Contenedor Principal Glassmorphism */}
+      <div style={{
+        position: 'relative', zIndex: 10, display: 'flex', maxWidth: '900px', width: '90%',
+        background: 'rgba(255, 255, 255, 0.25)', backdropFilter: 'blur(20px)',
+        borderRadius: '24px', overflow: 'hidden', boxShadow: '0 15px 35px rgba(0,0,0,0.2)',
+        border: '1px solid rgba(255,255,255,0.3)'
+      }}>
+        
+        {/* LADO IZQUIERDO: Información y Frases */}
+        <div style={{ flex: 1, padding: '50px', color: 'white', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: 'rgba(14, 165, 233, 0.4)' }}>
+          <div>
+            {/* NUEVO TÍTULO DEL PROYECTO */}
+            <h1 style={{ fontSize: '3rem', margin: '0 0 10px 0', fontWeight: 900 }}>Diario En Modo Avión ✈️</h1>
+            <p style={{ fontSize: '1.1rem', opacity: 0.9, lineHeight: 1.6 }}>
+              Tu pasaporte digital. Captura cada paisaje, guarda las coordenadas de tus aventuras y preserva los recuerdos de tus viajes para siempre en un solo lugar.
+            </p>
+          </div>
+          <div style={{ background: 'rgba(0,0,0,0.3)', padding: '20px', borderRadius: '15px', borderLeft: '4px solid #10b981' }}>
+>>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
             <p style={{ margin: 0, fontStyle: 'italic', fontSize: '1.05rem' }}>{frase}</p>
           </div>
         </div>
 
+<<<<<<< HEAD
         {/* LADO DERECHO (Inyección de React Hook Form) */}
         <div style={{ width: '400px', padding: '50px', background: 'transparent' }}>
           <div style={{ display: 'flex', gap: '20px', marginBottom: '30px', borderBottom: '2px solid var(--border-color)', paddingBottom: '10px' }}>
@@ -145,6 +224,34 @@ export default function Login() {
             </button>
           </form>
 
+=======
+        {/* LADO DERECHO: Formulario de Login/Registro */}
+        <div style={{ width: '400px', background: 'rgba(255, 255, 255, 0.9)', padding: '50px' }}>
+          <div style={{ display: 'flex', gap: '20px', marginBottom: '30px', borderBottom: '2px solid #e2e8f0', paddingBottom: '10px' }}>
+            <button onClick={() => setIsLogin(true)} style={{ background: 'none', border: 'none', fontSize: '1.2rem', fontWeight: isLogin ? 800 : 500, color: isLogin ? '#0ea5e9' : '#64748b', cursor: 'pointer' }}>
+              Iniciar Sesión
+            </button>
+            <button onClick={() => setIsLogin(false)} style={{ background: 'none', border: 'none', fontSize: '1.2rem', fontWeight: !isLogin ? 800 : 500, color: !isLogin ? '#10b981' : '#64748b', cursor: 'pointer' }}>
+              Registrarse
+            </button>
+          </div>
+
+          <h2 style={{ color: '#0f172a', marginBottom: '25px' }}>
+            {isLogin ? '¡Bienvenido de vuelta!' : 'Comienza tu aventura'}
+          </h2>
+
+          <form onSubmit={handleSubmit}>
+            {!isLogin && (
+              <input type="text" placeholder="Nombre completo" required value={nombre} onChange={e => setNombre(e.target.value)} style={glassInput} />
+            )}
+            <input type="email" placeholder="Correo electrónico" required value={email} onChange={e => setEmail(e.target.value)} style={glassInput} />
+            <input type="password" placeholder="Contraseña" required value={password} onChange={e => setPassword(e.target.value)} style={glassInput} />
+            
+            <button type="submit" style={{ width: '100%', padding: '16px', background: isLogin ? 'linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%)' : 'linear-gradient(135deg, #10b981 0%, #059669 100%)', color: 'white', border: 'none', borderRadius: '10px', cursor: 'pointer', fontWeight: 'bold', fontSize: '1.1rem', textTransform: 'uppercase', letterSpacing: '1px', boxShadow: '0 4px 15px rgba(0,0,0,0.1)' }}>
+              {isLogin ? 'Entrar a mi Diario' : 'Crear mi cuenta'}
+            </button>
+          </form>
+>>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
 
 /* Variables Globales (Modo Claro - Tu diseño original) [cite: 102] */
@@ -64,3 +65,42 @@ html, body {
   box-sizing: inherit;
 }
 >>>>>>> ffba967 (ft: feat: implementacion nivel excelente (dark mode, search filter, metrics dashboard))
+=======
+/* Importamos una fuente moderna y legible */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+:root {
+  /* Fondo general estilo cielo despejado / aventura */
+  --bg-gradiente: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 100%);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg-gradiente);
+  min-height: 100vh;
+  color: #0f172a;
+}
+
+/* ========================================== */
+/* ANIMACIÓN PARA SKELETONS (Rúbrica Excelente) [cite: 744] */
+/* ========================================== */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Opcional: Estilo sutil para scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 4px;
+}
+>>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)

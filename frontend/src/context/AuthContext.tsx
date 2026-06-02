@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // ==========================================
 // CÓDIGO FUSIONADO: src/context/AuthContext.tsx
 // ==========================================
@@ -27,18 +28,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('usuario');
+=======
+import React, { createContext, useContext, useState } from 'react';
+
+// Contrato de datos para TypeScript
+interface AuthContextType {
+  usuario: { nombre: string; email: string } | null;
+  loginSimulado: () => void;
+  logout: () => void;
+}
+
+export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  // Simulamos que revisa el localStorage [cite: 742]
+  const [usuario, setUsuario] = useState<{ nombre: string; email: string } | null>(null);
+
+  const loginSimulado = () => {
+    setUsuario({ nombre: "Arquitecto Goytia", email: "goytia@viajes.com" });
+  };
+
+  const logout = () => {
+>>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
     setUsuario(null);
   };
 
   return (
+<<<<<<< HEAD
     // Proveemos el estado y las funciones reales al resto de tu Bitácora
     <AuthContext.Provider value={{ usuario, login, logout }}>
+=======
+    <AuthContext.Provider value={{ usuario, loginSimulado, logout }}>
+>>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
       {children}
     </AuthContext.Provider>
   );
 }
 
+<<<<<<< HEAD
 // 6. Tu Hook personalizado se mantiene intacto (¡Es una práctica Excelente!) [cite: 717]
+=======
+>>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth debe usarse dentro de AuthProvider");
