@@ -58,20 +58,20 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-// 1. Contexto Global de Autenticación [cite: 742]
+// Contexto Global
 import { AuthProvider } from './context/AuthContext';
 
-// 2. Componentes de UI e Infraestructura
+// Componentes y Escudos
 import Navbar from './components/Navbar';
 import RutaProtegida from './components/RutaProtegida';
 
-// 3. Vistas Principales (Tus obras de arte)
+// Vistas
 import Login from './components/Login';
 import VistaViajes from './components/VistaViajes';
 >>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
 import FormularioViaje from './components/FormularioViaje';
+import VistaAdmin from './components/VistaAdmin';
 
-// Instanciamos el cliente de caché para Skeletons y Peticiones [cite: 744]
 const queryClient = new QueryClient();
 
 export default function App() {
@@ -99,47 +99,22 @@ export default function App() {
 =======
 >>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
   return (
-    // Proveedor de Caché y Estado de Red
     <QueryClientProvider client={queryClient}>
-      
-      {/* Proveedor de Identidad del Usuario [cite: 742] */}
       <AuthProvider>
-        
-        {/* Enrutador Principal */}
         <Router>
-          
-          {/* El Navbar ahora es inteligente: desaparecerá mágicamente en la pantalla de Login */}
           <Navbar />
           
-          <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 20px', paddingBottom: '40px' }}>
+          <main style={{ width: '100%', minHeight: 'calc(100vh - 80px)' }}>
             <Routes>
-              
-              {/* ========================================== */}
-              {/* RUTA PÚBLICA (La puerta de entrada inmersiva) */}
-              {/* ========================================== */}
+              {/* RUTA PÚBLICA */}
               <Route path="/login" element={<Login />} />
               
-              {/* ========================================== */}
-              {/* RUTAS PROTEGIDAS (Nivel Excelente en Rúbrica) [cite: 742] */}
-              {/* ========================================== */}
-              <Route 
-                path="/" 
-                element={
-                  <RutaProtegida>
-                    <VistaViajes />
-                  </RutaProtegida>
-                } 
-              />
+              {/* RUTAS PROTEGIDAS [cite: 742] */}
+              <Route path="/" element={<RutaProtegida><VistaViajes /></RutaProtegida>} />
+              <Route path="/nuevo" element={<RutaProtegida><FormularioViaje /></RutaProtegida>} />
               
-              <Route 
-                path="/nuevo" 
-                element={
-                  <RutaProtegida>
-                    <FormularioViaje />
-                  </RutaProtegida>
-                } 
-              />
-
+              {/* RUTA PROTEGIDAS POR ROL (RBAC) [cite: 751] */}
+              <Route path="/admin" element={<RutaProtegida><VistaAdmin /></RutaProtegida>} />
             </Routes>
 <<<<<<< HEAD
           </LayoutPrincipal>
@@ -150,9 +125,7 @@ export default function App() {
 =======
           </main>
           
-          {/* Contenedor Maestro de Notificaciones (Toasts) [cite: 744] */}
           <ToastContainer position="bottom-right" autoClose={4000} theme="colored" />
-          
         </Router>
       </AuthProvider>
     </QueryClientProvider>

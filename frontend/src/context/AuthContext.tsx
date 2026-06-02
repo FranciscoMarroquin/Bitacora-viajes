@@ -31,21 +31,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 =======
 import React, { createContext, useContext, useState } from 'react';
 
-// Contrato de datos para TypeScript
 interface AuthContextType {
-  usuario: { nombre: string; email: string } | null;
-  loginSimulado: () => void;
+  usuario: { nombre: string; email: string; rol: string } | null;
+  loginSimulado: (userData: { nombre: string; email: string; rol: string }) => void;
   logout: () => void;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  // Simulamos que revisa el localStorage [cite: 742]
-  const [usuario, setUsuario] = useState<{ nombre: string; email: string } | null>(null);
+  const [usuario, setUsuario] = useState<{ nombre: string; email: string; rol: string } | null>(null);
 
-  const loginSimulado = () => {
-    setUsuario({ nombre: "Arquitecto Goytia", email: "goytia@viajes.com" });
+  // La función ahora recibe dinámicamente quién inició sesión [cite: 684, 751]
+  const loginSimulado = (userData: { nombre: string; email: string; rol: string }) => {
+    setUsuario(userData);
   };
 
   const logout = () => {

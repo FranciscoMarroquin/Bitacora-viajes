@@ -53,17 +53,17 @@ export default function Login() {
   const { loginSimulado } = useAuth();
   const navigate = useNavigate();
   
-  // Estados para el formulario
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [nombre, setNombre] = useState(''); // Solo para registro
-  
-  // Estado para la frase aleatoria [cite: 142]
+  const [nombre, setNombre] = useState('');
   const [frase, setFrase] = useState(FRASES);
 
+<<<<<<< HEAD
   // Cambiar frase cada 5 segundos
 >>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
+=======
+>>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
   useEffect(() => {
     const intervalo = setInterval(() => {
       setFrase(FRASES[Math.floor(Math.random() * FRASES.length)]);
@@ -135,59 +135,66 @@ export default function Login() {
     e.preventDefault();
     
     if (isLogin) {
-      // Credenciales de prueba exclusivas del Arquitecto
-      if (email === 'goytia@viajes.com' && password === 'admin123') {
-        loginSimulado(); // En el futuro Cristian cambiará esto por el Axios de verdad
-        toast.success("✈️ ¡Bienvenido de vuelta a tu Bitácora, Arquitecto!");
+      // Separación estricta de cuentas exigida por la rúbrica [cite: 740, 751]
+      if (email === 'admin@viajes.com' && password === 'admin123') {
+        loginSimulado({ nombre: "Jefe de Expedición (Admin)", email, rol: "admin" });
+        toast.success("👑 ¡Bienvenido al Panel de Control, Administrador!");
+        navigate('/admin'); 
+      } else if (email === 'goytia@viajes.com' && password === 'viajes123') {
+        loginSimulado({ nombre: "Arquitecto Goytia", email, rol: "user" });
+        toast.success("✈️ ¡Bienvenido de vuelta a tu Diario En Modo Avión!");
         navigate('/'); 
       } else {
-        toast.error("❌ Credenciales incorrectas. (Usa goytia@viajes.com / admin123)");
+        toast.error("❌ Credenciales incorrectas.");
       }
     } else {
-      toast.info("🛠️ El registro está en construcción por el equipo de Backend.");
+      toast.info("🛠️ El registro está siendo conectado al backend por el equipo.");
     }
   };
 
   const glassInput = {
     width: '100%', padding: '15px', borderRadius: '10px', 
-    border: '1px solid rgba(255, 255, 255, 0.4)', fontSize: '1rem',
-    backgroundColor: 'rgba(255, 255, 255, 0.8)', color: '#0f172a',
-    outline: 'none', marginBottom: '15px'
+    border: '1px solid var(--border-color)', fontSize: '1rem',
+    backgroundColor: 'var(--input-bg)', color: 'var(--texto-principal)',
+    outline: 'none', marginBottom: '15px', transition: 'all 0.3s ease'
   };
- return (
-    <div style={{
-      /* Fix de Arquitecto: Comillas dobles y comillas simples estrictas para la URL */
-      backgroundImage: "url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop')",
-      backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed',
-      minHeight: '100vh', width: '100vw', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      position: 'fixed', top: 0, left: 0, zIndex: 100
-    }}>
-      {/* Capa de oscurecimiento */}
-      <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.5)' }}></div>
 
-      {/* Contenedor Principal Glassmorphism */}
+  return (
+    <div style={{ minHeight: '100vh', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+      {/* Contenedor Principal conectado a las variables CSS */}
       <div style={{
-        position: 'relative', zIndex: 10, display: 'flex', maxWidth: '900px', width: '90%',
-        background: 'rgba(255, 255, 255, 0.25)', backdropFilter: 'blur(20px)',
-        borderRadius: '24px', overflow: 'hidden', boxShadow: '0 15px 35px rgba(0,0,0,0.2)',
-        border: '1px solid rgba(255,255,255,0.3)'
+        position: 'relative', zIndex: 10, display: 'flex', maxWidth: '900px', width: '100%',
+        background: 'var(--tarjeta-bg)', backdropFilter: 'blur(20px)',
+        borderRadius: '24px', overflow: 'hidden', boxShadow: 'var(--sombra)',
+        border: '1px solid var(--border-color)', transition: 'all 0.4s ease'
       }}>
         
-        {/* LADO IZQUIERDO: Información y Frases */}
-        <div style={{ flex: 1, padding: '50px', color: 'white', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: 'rgba(14, 165, 233, 0.4)' }}>
+        {/* LADO IZQUIERDO */}
+        <div style={{ flex: 1, padding: '50px', color: 'white', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: 'rgba(14, 165, 233, 0.3)' }}>
           <div>
-            {/* NUEVO TÍTULO DEL PROYECTO */}
-            <h1 style={{ fontSize: '3rem', margin: '0 0 10px 0', fontWeight: 900 }}>Diario En Modo Avión ✈️</h1>
-            <p style={{ fontSize: '1.1rem', opacity: 0.9, lineHeight: 1.6 }}>
-              Tu pasaporte digital. Captura cada paisaje, guarda las coordenadas de tus aventuras y preserva los recuerdos de tus viajes para siempre en un solo lugar.
+            <h1 style={{ fontSize: '3rem', margin: '0 0 10px 0', fontWeight: 900, textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>Diario En Modo Avión ✈️</h1>
+            <p style={{ fontSize: '1.1rem', opacity: 0.9, lineHeight: 1.6, textShadow: '0 1px 2px rgba(0,0,0,0.3)' }}>
+              Tu pasaporte digital para preservar los recuerdos de tus viajes para siempre.
             </p>
+            
+            {/* Panel informativo de cuentas */}
+            <div style={{ marginTop: '25px', padding: '15px', background: 'rgba(0,0,0,0.6)', borderRadius: '10px', fontSize: '0.9rem', borderLeft: '4px solid #f59e0b' }}>
+              <p style={{ margin: '0 0 5px 0', fontWeight: 'bold', color: '#fcd34d' }}>🔑 Cuentas de Acceso (QA):</p>
+              <p style={{ margin: '0 0 3px 0' }}><b>Admin:</b> admin@viajes.com / admin123</p>
+              <p style={{ margin: 0 }}><b>Usuario:</b> goytia@viajes.com / viajes123</p>
+            </div>
           </div>
+<<<<<<< HEAD
           <div style={{ background: 'rgba(0,0,0,0.3)', padding: '20px', borderRadius: '15px', borderLeft: '4px solid #10b981' }}>
 >>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
+=======
+          <div style={{ background: 'rgba(0,0,0,0.4)', padding: '20px', borderRadius: '15px', borderLeft: '4px solid #10b981', marginTop: '20px' }}>
+>>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
             <p style={{ margin: 0, fontStyle: 'italic', fontSize: '1.05rem' }}>{frase}</p>
           </div>
         </div>
 
+<<<<<<< HEAD
 <<<<<<< HEAD
         {/* LADO DERECHO (Inyección de React Hook Form) */}
         <div style={{ width: '400px', padding: '50px', background: 'transparent' }}>
@@ -234,9 +241,16 @@ export default function Login() {
             <button onClick={() => setIsLogin(false)} style={{ background: 'none', border: 'none', fontSize: '1.2rem', fontWeight: !isLogin ? 800 : 500, color: !isLogin ? '#10b981' : '#64748b', cursor: 'pointer' }}>
               Registrarse
             </button>
+=======
+        {/* LADO DERECHO */}
+        <div style={{ width: '400px', padding: '50px', background: 'transparent' }}>
+          <div style={{ display: 'flex', gap: '20px', marginBottom: '30px', borderBottom: '2px solid var(--border-color)', paddingBottom: '10px' }}>
+            <button onClick={() => setIsLogin(true)} style={{ background: 'none', border: 'none', fontSize: '1.2rem', fontWeight: isLogin ? 800 : 500, color: isLogin ? '#0ea5e9' : 'var(--texto-secundario)', cursor: 'pointer' }}>Iniciar Sesión</button>
+            <button onClick={() => setIsLogin(false)} style={{ background: 'none', border: 'none', fontSize: '1.2rem', fontWeight: !isLogin ? 800 : 500, color: !isLogin ? '#10b981' : 'var(--texto-secundario)', cursor: 'pointer' }}>Registrarse</button>
+>>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
           </div>
 
-          <h2 style={{ color: '#0f172a', marginBottom: '25px' }}>
+          <h2 style={{ color: 'var(--texto-principal)', marginBottom: '25px', transition: 'color 0.3s ease' }}>
             {isLogin ? '¡Bienvenido de vuelta!' : 'Comienza tu aventura'}
           </h2>
 
