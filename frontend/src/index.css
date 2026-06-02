@@ -15,7 +15,7 @@
   --sombra: 0 8px 32px rgba(31, 38, 135, 0.15);
 }
 
-/* Variables Globales (Modo Oscuro Profundo - Cambios drásticos) [cite: 103] */
+/* Variables Globales (Modo Oscuro Profundo) [cite: 103] */
 .modo-oscuro {
   --texto-principal: #f8fafc;
   --texto-secundario: #94a3b8;
@@ -32,7 +32,7 @@
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   color: var(--texto-principal);
-  /* El fondo espectacular ahora es global y reacciona al modo oscuro automáticamente */
+  /* El fondo espectacular reacciona al modo oscuro automáticamente */
   background-image: var(--bg-overlay), url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop');
   background-size: cover;
   background-position: center;
@@ -48,6 +48,7 @@ body {
 
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-thumb { background-color: var(--texto-secundario); border-radius: 4px; }
+<<<<<<< HEAD
 =======
 /* src/index.css */
 /* Reset global de nivel Arquitecto para eliminar bordes del navegador [cite: 39, 71] */
@@ -129,3 +130,6 @@ body {
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-thumb { background-color: var(--texto-secundario); border-radius: 4px; }
 >>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
+=======
+
+>>>>>>> 865c9b3 (fix: importar estilos globales y UI)

@@ -53,7 +53,7 @@ import LayoutPrincipal from './layouts/LayoutPrincipal';
 import ListaViajes from './components/ListaViajes';
 =======
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom'; // 🛑 Eliminamos BrowserRouter de aquí
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -101,6 +101,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+<<<<<<< HEAD
         <Router>
           <Navbar />
           
@@ -127,6 +128,26 @@ export default function App() {
           
           <ToastContainer position="bottom-right" autoClose={4000} theme="colored" />
         </Router>
+=======
+        {/* 🛑 Eliminamos la etiqueta <Router>, Cristian ya la maneja desde main.tsx */}
+        <Navbar />
+        
+        <main style={{ width: '100%', minHeight: 'calc(100vh - 80px)' }}>
+          <Routes>
+            {/* RUTA PÚBLICA */}
+            <Route path="/login" element={<Login />} />
+            
+            {/* RUTAS PROTEGIDAS [cite: 742] */}
+            <Route path="/" element={<RutaProtegida><VistaViajes /></RutaProtegida>} />
+            <Route path="/nuevo" element={<RutaProtegida><FormularioViaje /></RutaProtegida>} />
+            
+            {/* RUTA PROTEGIDAS POR ROL (RBAC) [cite: 751] */}
+            <Route path="/admin" element={<RutaProtegida><VistaAdmin /></RutaProtegida>} />
+          </Routes>
+        </main>
+        
+        <ToastContainer position="bottom-right" autoClose={4000} theme="colored" />
+>>>>>>> 865c9b3 (fix: importar estilos globales y UI)
       </AuthProvider>
     </QueryClientProvider>
 >>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
