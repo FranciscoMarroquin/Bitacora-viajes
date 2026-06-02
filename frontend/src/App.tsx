@@ -3,6 +3,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Registro from './pages/Register';
 import Dashboard from './pages/Dashboard';
+import CrearViaje from './pages/CrearViaje';
 
 export default function App() {
   return (
@@ -19,6 +20,14 @@ export default function App() {
         }
       />
 
+      <Route 
+      path="/viajes/nuevo"
+      element={
+        <ProtectedRoute>
+          <CrearViaje />
+        </ProtectedRoute>
+      }
+      />
       <Route path="*" element={<Navigate to="/viajes" replace />} />
     </Routes>
   );
