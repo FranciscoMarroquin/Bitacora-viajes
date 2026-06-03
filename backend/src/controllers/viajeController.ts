@@ -5,7 +5,14 @@ import { z } from 'zod';
 const viajeSchema = z.object({
   destination: z.string().min(1, "El destino es requerido"),
   description: z.string().min(1, "La descripción es requerida"),
-  date: z.string(), 
+  date: z.string(),
+});
+
+// Solo los campos que el usuario puede actualizar — author y role nunca se tocan
+const viajeUpdateSchema = z.object({
+  destination: z.string().min(1).optional(),
+  description: z.string().min(1).optional(),
+  date: z.string().optional(),
 });
 
 export const crearViaje = async (req: Request, res: Response, next: NextFunction) => {
@@ -61,12 +68,13 @@ export const actualizarViaje = async (req: Request, res: Response, next: NextFun
       return res.status(403).json({ message: 'Acceso prohibido: No eres el dueño de esta bitácora' });
     }
 
-    // Si Multer interceptó una nueva foto, actualizamos la ruta
-    if (req.file) {
-      req.body.image = `/uploads/${req.file.filename}`;
-    }
+    // Validar solo los campos permitidos — ignorar author, role, _id, etc.
+    const updates = viajeUpdateSchema.parse(req.body);
 
-    Object.assign(viaje, req.body);
+    // Si Multer interceptó una nueva foto, actualizamos la ruta
+    const image = req.file ? `/uploads/${req.file.filename}` : undefined;
+
+    Object.assign(viaje, updates, image ? { image } : {});
     await viaje.save();
     res.json(viaje);
   } catch (err) {

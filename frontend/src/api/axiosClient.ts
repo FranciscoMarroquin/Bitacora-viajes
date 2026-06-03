@@ -20,8 +20,16 @@ client.interceptors.request.use(cfg => {
 client.interceptors.response.use(
   res => res,
   err => {
-    // Captura global de errores para mostrarlos bonitos en la UI de React
-    const message = err.response?.data?.message || err.message || '❌ Error de conexión con la torre de control';
+    // Si el token expiró o es inválido, cerrar sesión y redirigir a /login
+    if (err.response?.status === 401) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('usuario');
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
+    }
+    const message = err.response?.data?.message || err.message || 'Error de conexión con el servidor';
     return Promise.reject(new Error(message));
   }
 );
