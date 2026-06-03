@@ -1,16 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { NavLink } from 'react-router-dom';
-import { ToastContainer } from 'react-toastify';
+import React, { useState } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
+// FUSIÓN DE SEGURIDAD: Conectamos tu UI con la bóveda de estado global [cite: 684, 742]
+import { useAuth } from '../context/AuthContext'; // Ajusta la ruta según tu estructura real
+
 export default function LayoutPrincipal({ children }: { children: React.ReactNode }) {
-  // Estado para el modo oscuro [cite: 102]
   const [modoOscuro, setModoOscuro] = useState(false);
+  
+  // Extraemos los datos reales del usuario y el motor de salida [cite: 742]
+  const { user, logout } = useAuth(); 
+  const navigate = useNavigate();
 
   // Imágenes de fondo dinámicas
   const fondoDia = "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=1920&q=80";
   const fondoNoche = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80";
-
+  
   const estiloLink = ({ isActive }: { isActive: boolean }) => ({
     display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 20px',
     color: isActive ? '#ffffff' : (modoOscuro ? '#94a3b8' : '#cbd5e1'),
@@ -19,6 +25,17 @@ export default function LayoutPrincipal({ children }: { children: React.ReactNod
     textDecoration: 'none', fontWeight: isActive ? 'bold' : '500',
     transition: 'all 0.3s ease', borderRadius: isActive ? '0 8px 8px 0' : '0'
   });
+
+  // Función crítica de la rúbrica: Cierre de sesión seguro [cite: 734]
+  const manejarSalida = () => {
+    logout();
+    toast.info("Pasaporte cerrado. ¡Buen viaje!");
+    navigate('/login', { replace: true });
+  };
+
+  // Cálculos dinámicos para la UI en base a la sesión
+  const nombreMostrar = user?.nombre || user?.name || "Explorador";
+  const inicial = nombreMostrar.charAt(0).toUpperCase();
 
   return (
     <>
@@ -49,8 +66,9 @@ export default function LayoutPrincipal({ children }: { children: React.ReactNod
           padding: 15px 30px; display: flex; justify-content: flex-end; align-items: center; z-index: 5;
         }
       `}</style>
-
       <div className="dashboard-container">
+        
+        {/* BARRA LATERAL */}
         <aside className="glass-sidebar">
           <div style={{ padding: '30px 20px', textAlign: 'center' }}>
             <h2 style={{ margin: 0, fontSize: '1.8rem', color: '#ffffff' }}>✈️ TravelLog</h2>
@@ -65,9 +83,11 @@ export default function LayoutPrincipal({ children }: { children: React.ReactNod
           </nav>
         </aside>
 
+        {/* ÁREA DE CONTENIDO */}
         <div className="glass-content-area">
           <header className="glass-topbar">
             <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+              
               {/* Botón de Modo Oscuro [cite: 102, 751] */}
               <button 
                 onClick={() => setModoOscuro(!modoOscuro)}
@@ -76,14 +96,34 @@ export default function LayoutPrincipal({ children }: { children: React.ReactNod
               >
                 {modoOscuro ? '🌙' : '☀️'}
               </button>
-              <span style={{ fontWeight: '600', color: modoOscuro ? '#f8fafc' : '#0f172a' }}>¡Hola, Explorador!</span>
-              <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'linear-gradient(135deg, #0ea5e9, #10b981)', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'white', fontWeight: 'bold' }}>V</div>
+              
+              {/* Datos Dinámicos del Usuario desde AuthContext [cite: 742] */}
+              <span style={{ fontWeight: '600', color: modoOscuro ? '#f8fafc' : '#0f172a' }}>
+                ¡Hola, {nombreMostrar}!
+              </span>
+              <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'linear-gradient(135deg, #0ea5e9, #10b981)', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'white', fontWeight: 'bold' }}>
+                {inicial}
+              </div>
+
+              {/* Botón de Salida (Requisito de Seguridad) */}
+              <button 
+                onClick={manejarSalida}
+                style={{
+                  padding: '8px 16px', background: 'rgba(239, 68, 68, 0.9)', color: 'white', 
+                  border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold',
+                  boxShadow: '0 4px 6px rgba(0,0,0,0.1)', transition: 'background 0.2s'
+                }}>
+                Salir
+              </button>
+
             </div>
           </header>
+          
           <main style={{ padding: '40px', flex: 1, overflowY: 'auto' }}>
             {children}
           </main>
         </div>
+        
         <ToastContainer position="bottom-right" autoClose={3000} theme={modoOscuro ? 'dark' : 'colored'} />
       </div>
     </>

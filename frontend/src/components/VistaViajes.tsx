@@ -1,442 +1,108 @@
 import React from 'react';
+// FUSIÓN: Usamos la bóveda de estado de tu compañero para el Nivel Excelente [cite: 744]
 import { useQuery } from '@tanstack/react-query';
-<<<<<<< HEAD
-<<<<<<< HEAD
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import clienteAxios from '../api/axiosClient';
 
-interface Viaje {
-  _id: string; 
-  titulo: string; 
-  ubicacion: string; 
-  fechaVisita: string;
-  descripcion: string; 
-  satisfaccion: number; 
-=======
-import { useNavigate } from 'react-router-dom'; // 1. Importamos el hook mágico de React Router [cite: 390]
-// import clienteAxios from '../api/axiosClient'; 
-=======
-import { useNavigate } from 'react-router-dom';
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
+// Importamos TU componente de tarjeta exacto [cite: 235]
+import TarjetaViaje from '../components/TarjetaViaje';
 
-interface Viaje {
-  _id: string; 
-  titulo: string; 
-  ubicacion: string; 
-  fechaVisita: string;
-<<<<<<< HEAD
-  descripcion: string;
-  satisfaccion: number;
->>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
-=======
-  descripcion: string; 
-  satisfaccion: number; 
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
-  imagenUrl?: string;
-}
-
-const fetchViajes = async (): Promise<Viaje[]> => {
-<<<<<<< HEAD
-<<<<<<< HEAD
-  // Simulamos que la base de datos de Juan Francisco aún está vacía (2 segundos de red)
-=======
->>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
-=======
-  // Simulamos que la base de datos de Juan Francisco aún está vacía (2 segundos de red)
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
-  return new Promise((resolve) => setTimeout(() => resolve([]), 2000)); 
-};
-
-export default function VistaViajes() {
-  const { data: viajes, isLoading, error, refetch } = useQuery({
-<<<<<<< HEAD
-<<<<<<< HEAD
-    queryKey: ['viajes'], 
-    queryFn: fetchViajes,
+export default function ListaViajes() {
+  // 1. Extraemos los estados fundamentales desde React Query en lugar de useState [cite: 721, 744]
+  const { data: viajes, isLoading: cargando, error, refetch } = useQuery({
+    queryKey: ['misViajes'],
+    queryFn: async () => {
+      const respuesta = await clienteAxios.get('/viajes');
+      return respuesta.data;
+    }
   });
-  
-  const navigate = useNavigate();
 
-  // Variables de estilo adaptadas a tu Modo Oscuro/Claro global
-  const glassCardStyle = {
-    padding: '20px', borderRadius: '15px', border: '1px solid var(--border-color)',
-    backgroundColor: 'var(--tarjeta-bg)', boxShadow: 'var(--sombra)',
-    color: 'var(--texto-principal)', backdropFilter: 'blur(12px)', transition: 'all 0.4s ease'
-=======
-    queryKey: ['viajes'],
-=======
-    queryKey: ['viajes'], 
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
-    queryFn: fetchViajes,
-  });
-  
-  const navigate = useNavigate();
-
-  // Variables de estilo adaptadas a tu Modo Oscuro/Claro global
-  const glassCardStyle = {
-<<<<<<< HEAD
-    padding: '20px', borderRadius: '15px',
-    border: '1px solid rgba(255, 255, 255, 0.5)',
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    boxShadow: '0 8px 32px rgba(31, 38, 135, 0.15)',
-    backdropFilter: 'blur(12px)', transition: 'all 0.3s ease'
->>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
-=======
-    padding: '20px', borderRadius: '15px', border: '1px solid var(--border-color)',
-    backgroundColor: 'var(--tarjeta-bg)', boxShadow: 'var(--sombra)',
-    color: 'var(--texto-principal)', backdropFilter: 'blur(12px)', transition: 'all 0.4s ease'
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
+  // 2. Lógica para el botón de tu tarjeta "🗑️ Eliminar" [cite: 727, 735]
+  const eliminarViaje = async (id: string) => {
+    if (window.confirm('¿Estás seguro de eliminar este recuerdo de tu bitácora? 🗑️')) {
+      try {
+        await clienteAxios.delete(`/viajes/${id}`);
+        refetch(); // React Query actualiza la lista mágicamente sin recargar la página
+      } catch (err) {
+        console.error('Error al eliminar:', err);
+      }
+    }
   };
 
-  const btnStyle = {
-    padding: '10px 20px', background: 'linear-gradient(135deg, #0ea5e9 0%, #10b981 100%)',
-    color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer',
-    fontWeight: 'bold', boxShadow: '0 4px 15px rgba(16, 185, 129, 0.3)', transition: 'transform 0.2s'
-  };
-
-<<<<<<< HEAD
-<<<<<<< HEAD
-  // ==========================================
-  // ESTADO 1: CARGA (Skeletons) [cite: 744]
-  // ==========================================
-  if (isLoading) {
-    return (
-      <div style={{ padding: '30px 20px', maxWidth: '1200px', margin: '0 auto' }}>
-        <h2 style={{ color: 'var(--texto-principal)', marginBottom: '20px', textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
-          Cargando tu diario... ✈️
-        </h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '25px' }}>
-          {[1-3].map((i) => (
-            <div key={i} style={{ ...glassCardStyle, animation: 'pulse 1.5s infinite' }}>
-              <div style={{ width: '100%', height: '180px', background: 'var(--border-color)', borderRadius: '10px', marginBottom: '15px' }} />
-              <div style={{ width: '80%', height: '24px', background: 'var(--border-color)', borderRadius: '4px', marginBottom: '10px' }} />
-              <div style={{ width: '50%', height: '16px', background: 'var(--border-color)', borderRadius: '4px' }} />
-            </div>
-          ))}
-=======
-  const containerStyle = {
-    backgroundImage: "url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop')",
-    backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed',
-    minHeight: '100vh', width: '100%', padding: '30px 20px'
-  };
-
-=======
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
-  // ==========================================
-  // ESTADO 1: CARGA (Skeletons) [cite: 744]
-  // ==========================================
-  if (isLoading) {
-    return (
-<<<<<<< HEAD
-      <div style={containerStyle}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          <h2 style={{ color: '#fff', marginBottom: '20px', textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>Cargando tu diario... ✈️</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '25px' }}>
-            {[1-3].map((i) => (
-              <div key={i} style={{ ...glassCardStyle, animation: 'pulse 1.5s infinite', opacity: 0.8 }}>
-                <div style={{ width: '100%', height: '180px', background: 'rgba(148, 163, 184, 0.4)', borderRadius: '10px', marginBottom: '15px' }} />
-                <div style={{ width: '80%', height: '24px', background: 'rgba(148, 163, 184, 0.4)', borderRadius: '4px', marginBottom: '10px' }} />
-                <div style={{ width: '50%', height: '16px', background: 'rgba(148, 163, 184, 0.4)', borderRadius: '4px' }} />
-              </div>
-            ))}
-          </div>
->>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
-=======
-      <div style={{ padding: '30px 20px', maxWidth: '1200px', margin: '0 auto' }}>
-        <h2 style={{ color: 'var(--texto-principal)', marginBottom: '20px', textShadow: '0 2px 4px rgba(0,0,0,0.3)' }}>
-          Cargando tu diario... ✈️
-        </h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '25px' }}>
-          {[1-3].map((i) => (
-            <div key={i} style={{ ...glassCardStyle, animation: 'pulse 1.5s infinite' }}>
-              <div style={{ width: '100%', height: '180px', background: 'var(--border-color)', borderRadius: '10px', marginBottom: '15px' }} />
-              <div style={{ width: '80%', height: '24px', background: 'var(--border-color)', borderRadius: '4px', marginBottom: '10px' }} />
-              <div style={{ width: '50%', height: '16px', background: 'var(--border-color)', borderRadius: '4px' }} />
-            </div>
-          ))}
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
-        </div>
-      </div>
-    );
-  }
-
-  // ==========================================
-<<<<<<< HEAD
-<<<<<<< HEAD
-  // ESTADO 2: ERROR DE RED [cite: 744]
-  // ==========================================
-  if (error) {
-    return (
-      <div style={{ padding: '30px 20px', maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ ...glassCardStyle, textAlign: 'center', maxWidth: '500px', margin: '40px auto', border: '1px solid #ef4444' }}>
-          <h3 style={{ color: '#ef4444', marginBottom: '10px', fontSize: '1.5rem' }}>❌ Perdimos la brújula</h3>
-          <p style={{ color: 'var(--texto-secundario)', marginBottom: '20px' }}>No pudimos conectar con la base de datos.</p>
-          <button onClick={() => refetch()} style={btnStyle}>🔄 Reintentar conexión</button>
-=======
-  // ESTADO 2: ERROR
-  // ==========================================
-  if (error) {
-    return (
-      <div style={containerStyle}>
-        <div style={{ ...glassCardStyle, textAlign: 'center', margin: '40px auto', maxWidth: '500px', backgroundColor: 'rgba(254, 226, 226, 0.95)', border: '1px solid #f87171' }}>
-          <h3 style={{ color: '#b91c1c', fontSize: '1.5rem', marginBottom: '10px' }}>❌ Perdimos la brújula</h3>
-          <p style={{ color: '#991b1b', marginBottom: '20px' }}>{(error as Error).message || 'No pudimos cargar tu diario.'}</p>
-          <button onClick={() => refetch()} style={{ ...btnStyle, background: '#ef4444', boxShadow: 'none' }}>
-            🔄 Reintentar conexión
-          </button>
->>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
-=======
-  // ESTADO 2: ERROR DE RED [cite: 744]
-  // ==========================================
-  if (error) {
-    return (
-      <div style={{ padding: '30px 20px', maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ ...glassCardStyle, textAlign: 'center', maxWidth: '500px', margin: '40px auto', border: '1px solid #ef4444' }}>
-          <h3 style={{ color: '#ef4444', marginBottom: '10px', fontSize: '1.5rem' }}>❌ Perdimos la brújula</h3>
-          <p style={{ color: 'var(--texto-secundario)', marginBottom: '20px' }}>No pudimos conectar con la base de datos.</p>
-          <button onClick={() => refetch()} style={btnStyle}>🔄 Reintentar conexión</button>
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
-        </div>
-      </div>
-    );
-  }
-
-  // ==========================================
-<<<<<<< HEAD
-<<<<<<< HEAD
-  // ESTADO 3: VACÍO (Empty State Inmersivo Corregido) [cite: 745]
-  // ==========================================
-  if (!viajes || viajes.length === 0) {
-    // Solución arquitectónica: Array de objetos bien definido para separar icono y textos
-    const sugerencias = [
-      { icono: '🏖️', titulo: 'Playas Ocultas', desc: 'Registra esa arena blanca y el sonido del mar.' },
-      { icono: '🏔️', titulo: 'Rutas de Montaña', desc: 'Inmortaliza el esfuerzo de llegar a la cima.' },
-      { icono: '🏛️', titulo: 'Ciudades Históricas', desc: 'Guarda los secretos de las calles antiguas.' }
-    ];
-
-    return (
-      <div style={{ padding: '30px 20px', maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ maxWidth: '900px', margin: '40px auto', textAlign: 'center' }}>
-          <div style={{ ...glassCardStyle, padding: '50px 30px' }}>
-            <h2 style={{ fontSize: '2.5rem', marginBottom: '15px', fontWeight: 900 }}>
-              Tu pasaporte está listo, tu diario está en blanco ✈️
-            </h2>
-            <p style={{ color: 'var(--texto-secundario)', fontSize: '1.1rem', marginBottom: '40px' }}>
-              Toda gran historia comienza con un primer paso. Aquí tienes un poco de inspiración:
-            </p>
-
-            {/* Cuadrícula interactiva de sugerencias corregida */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '25px', marginBottom: '40px' }}>
-              {sugerencias.map((sug, i) => (
-                <div 
-                  key={i} 
-                  onClick={() => navigate('/nuevo')} 
-                  style={{ 
-                    background: 'var(--input-bg)', padding: '25px 20px', 
-                    borderRadius: '15px', border: '2px dashed var(--border-color)', 
-                    cursor: 'pointer', transition: 'all 0.3s ease' 
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-8px)'; e.currentTarget.style.borderColor = '#0ea5e9'; }}
-                  onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = 'var(--border-color)'; }}
-                >
-                  <div style={{ fontSize: '3.5rem', marginBottom: '15px' }}>{sug.icono}</div>
-                  <h4 style={{ margin: '0 0 10px 0', fontSize: '1.2rem', fontWeight: 800, color: 'var(--texto-principal)' }}>
-                    {sug.titulo}
-                  </h4>
-                  <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--texto-secundario)', lineHeight: 1.5 }}>
-                    {sug.desc}
-                  </p>
-                </div>
-              ))}
-=======
-  // ESTADO 3: VACÍO (Con navegación silenciosa SPA) [cite: 396]
-=======
-  // ESTADO 3: VACÍO (Empty State Inmersivo Corregido) [cite: 745]
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
-  // ==========================================
-  if (!viajes || viajes.length === 0) {
-    // Solución arquitectónica: Array de objetos bien definido para separar icono y textos
-    const sugerencias = [
-      { icono: '🏖️', titulo: 'Playas Ocultas', desc: 'Registra esa arena blanca y el sonido del mar.' },
-      { icono: '🏔️', titulo: 'Rutas de Montaña', desc: 'Inmortaliza el esfuerzo de llegar a la cima.' },
-      { icono: '🏛️', titulo: 'Ciudades Históricas', desc: 'Guarda los secretos de las calles antiguas.' }
-    ];
-
-    return (
-      <div style={{ padding: '30px 20px', maxWidth: '1200px', margin: '0 auto' }}>
-        <div style={{ maxWidth: '900px', margin: '40px auto', textAlign: 'center' }}>
-          <div style={{ ...glassCardStyle, padding: '50px 30px' }}>
-            <h2 style={{ fontSize: '2.5rem', marginBottom: '15px', fontWeight: 900 }}>
-              Tu pasaporte está listo, tu diario está en blanco ✈️
-            </h2>
-            <p style={{ color: 'var(--texto-secundario)', fontSize: '1.1rem', marginBottom: '40px' }}>
-              Toda gran historia comienza con un primer paso. Aquí tienes un poco de inspiración:
-            </p>
-
-<<<<<<< HEAD
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '40px' }}>
-              
-              {/* Navegación con navigate('/nuevo') en lugar de window.location [cite: 399] */}
-              <div 
-                style={{ background: 'rgba(14, 165, 233, 0.1)', padding: '25px 15px', borderRadius: '15px', border: '2px dashed #0ea5e9', cursor: 'pointer', transition: 'all 0.3s' }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-8px)'; e.currentTarget.style.backgroundColor = 'rgba(14, 165, 233, 0.2)'; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.backgroundColor = 'rgba(14, 165, 233, 0.1)'; }}
-                onClick={() => navigate('/nuevo')} 
-              >
-                <div style={{ fontSize: '3.5rem', marginBottom: '10px' }}>🏖️</div>
-                <h4 style={{ color: '#0ea5e9', margin: '0 0 5px 0', fontSize: '1.2rem', fontWeight: 800 }}>Playas Ocultas</h4>
-                <p style={{ fontSize: '0.9rem', color: '#334155', margin: 0 }}>Registra esa arena blanca.</p>
-              </div>
-
-              <div 
-                style={{ background: 'rgba(16, 185, 129, 0.1)', padding: '25px 15px', borderRadius: '15px', border: '2px dashed #10b981', cursor: 'pointer', transition: 'all 0.3s' }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-8px)'; e.currentTarget.style.backgroundColor = 'rgba(16, 185, 129, 0.2)'; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.backgroundColor = 'rgba(16, 185, 129, 0.1)'; }}
-                onClick={() => navigate('/nuevo')}
-              >
-                <div style={{ fontSize: '3.5rem', marginBottom: '10px' }}>🏔️</div>
-                <h4 style={{ color: '#10b981', margin: '0 0 5px 0', fontSize: '1.2rem', fontWeight: 800 }}>Rutas de Montaña</h4>
-                <p style={{ fontSize: '0.9rem', color: '#334155', margin: 0 }}>Inmortaliza la cima.</p>
-              </div>
-
-              <div 
-                style={{ background: 'rgba(245, 158, 11, 0.1)', padding: '25px 15px', borderRadius: '15px', border: '2px dashed #f59e0b', cursor: 'pointer', transition: 'all 0.3s' }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-8px)'; e.currentTarget.style.backgroundColor = 'rgba(245, 158, 11, 0.2)'; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.backgroundColor = 'rgba(245, 158, 11, 0.1)'; }}
-                onClick={() => navigate('/nuevo')}
-              >
-                <div style={{ fontSize: '3.5rem', marginBottom: '10px' }}>🏛️</div>
-                <h4 style={{ color: '#f59e0b', margin: '0 0 5px 0', fontSize: '1.2rem', fontWeight: 800 }}>Ciudades Históricas</h4>
-                <p style={{ fontSize: '0.9rem', color: '#334155', margin: 0 }}>Guarda los secretos.</p>
-              </div>
->>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
-=======
-            {/* Cuadrícula interactiva de sugerencias corregida */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '25px', marginBottom: '40px' }}>
-              {sugerencias.map((sug, i) => (
-                <div 
-                  key={i} 
-                  onClick={() => navigate('/nuevo')} 
-                  style={{ 
-                    background: 'var(--input-bg)', padding: '25px 20px', 
-                    borderRadius: '15px', border: '2px dashed var(--border-color)', 
-                    cursor: 'pointer', transition: 'all 0.3s ease' 
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-8px)'; e.currentTarget.style.borderColor = '#0ea5e9'; }}
-                  onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.borderColor = 'var(--border-color)'; }}
-                >
-                  <div style={{ fontSize: '3.5rem', marginBottom: '15px' }}>{sug.icono}</div>
-                  <h4 style={{ margin: '0 0 10px 0', fontSize: '1.2rem', fontWeight: 800, color: 'var(--texto-principal)' }}>
-                    {sug.titulo}
-                  </h4>
-                  <p style={{ margin: 0, fontSize: '0.95rem', color: 'var(--texto-secundario)', lineHeight: 1.5 }}>
-                    {sug.desc}
-                  </p>
-                </div>
-              ))}
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
-            </div>
-
-            <button 
-              style={{ ...btnStyle, padding: '18px 40px', fontSize: '1.3rem', textTransform: 'uppercase', letterSpacing: '1px' }} 
-              onClick={() => navigate('/nuevo')}
-              onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.05)'}
-              onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
-            >
-              🎒 Registrar mi primera aventura
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // ==========================================
-<<<<<<< HEAD
-<<<<<<< HEAD
-  // ESTADO 4: ÉXITO (Lista de Viajes Renderizada)
-  // ==========================================
   return (
-    <div style={{ padding: '30px 20px', maxWidth: '1200px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
-        <h1 style={{ color: 'var(--texto-principal)', textShadow: '0 2px 10px rgba(0,0,0,0.3)', fontWeight: '900', fontSize: '2.5rem' }}>
-          ✈️ Diario En Modo Avión
-        </h1>
-        <button style={btnStyle} onClick={() => navigate('/nuevo')}>+ Nueva Aventura</button>
-      </div>
+    <div style={{ padding: '40px 20px', maxWidth: '1200px', margin: '0 auto' }}>
       
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '25px' }}>
-        {viajes.map((viaje) => (
-          <div key={viaje._id} style={glassCardStyle}>
-            <div style={{ width: '100%', height: '180px', borderRadius: '10px', overflow: 'hidden', marginBottom: '15px', backgroundColor: 'var(--border-color)', position: 'relative' }}>
-              {viaje.imagenUrl ? (
-                <img src={viaje.imagenUrl} alt={viaje.titulo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              ) : (
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', fontSize: '3rem', opacity: 0.5 }}>📸</div>
-              )}
-              {/* Renderizado de Satisfacción */}
-              <div style={{ position: 'absolute', top: '10px', right: '10px', background: 'rgba(0,0,0,0.7)', padding: '4px 8px', borderRadius: '20px', fontWeight: 'bold', fontSize: '0.8rem', color: '#fcd34d' }}>
-                {Array(viaje.satisfaccion).fill('★').join('')}
-              </div>
-            </div>
-            <h3 style={{ color: 'var(--texto-principal)', margin: '0 0 5px 0', fontSize: '1.4rem' }}>{viaje.titulo}</h3>
-            <p style={{ color: '#0ea5e9', fontSize: '0.9rem', fontWeight: 'bold', margin: '0 0 10px 0' }}>📍 {viaje.ubicacion} • 📅 {new Date(viaje.fechaVisita).toLocaleDateString()}</p>
-            <p style={{ color: 'var(--texto-secundario)', fontSize: '0.95rem', lineHeight: '1.5' }}>{viaje.descripcion}</p>
-            
-            <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
-              <button style={{ flex: 1, padding: '8px', background: 'transparent', border: '1px solid #0ea5e9', color: '#0ea5e9', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', transition: 'all 0.3s' }}>Editar</button>
-              <button style={{ flex: 1, padding: '8px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid #ef4444', color: '#ef4444', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', transition: 'all 0.3s' }}>Eliminar</button>
-            </div>
-          </div>
-        ))}
+      {/* CABECERA GLASSMORPHISM INMERSIVA [cite: 411] */}
+      <div style={{ 
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '40px', 
+        background: 'var(--tarjeta-bg)', backdropFilter: 'blur(15px)', WebkitBackdropFilter: 'blur(15px)',
+        padding: '25px', borderRadius: '20px', border: '1px solid var(--border-color)', boxShadow: 'var(--sombra)' 
+      }}>
+        <div>
+          <h1 style={{ color: 'var(--texto-principal)', fontSize: '2.5rem', margin: 0, textShadow: '0 2px 10px rgba(0,0,0,0.3)' }}>
+            Mis Destinos 🌍
+          </h1>
+          <p style={{ color: 'var(--texto-secundario)', fontSize: '1.2rem', margin: '5px 0 0 0' }}>
+            Tu historial de vuelo completo.
+          </p>
+        </div>
+        <Link to="/nuevo" style={{ 
+          background: '#0ea5e9', color: 'white', padding: '15px 30px', 
+          borderRadius: '12px', textDecoration: 'none', fontWeight: 'bold', fontSize: '1.1rem',
+          boxShadow: '0 4px 15px rgba(14, 165, 233, 0.4)', transition: 'transform 0.2s ease' 
+        }}>
+          + Sellar Pasaporte
+        </Link>
       </div>
+
+      {/* RENDERIZADO CONDICIONAL DE GOYTIA (Feedback Visual) [cite: 291, 744] */}
+      
+      {/* Estado 1: Cargando */}
+      {cargando && (
+        <div style={{ 
+          textAlign: 'center', padding: '40px', color: 'var(--texto-principal)', 
+          fontWeight: 'bold', fontSize: '1.5rem', background: 'var(--tarjeta-bg)', 
+          backdropFilter: 'blur(10px)', borderRadius: '16px', border: '1px solid var(--border-color)' 
+        }}>
+          ⏳ Desempolvando tu bitácora...
+        </div>
+      )}
+
+      {/* Estado 2: Error de red o servidor */}
+      {error && (
+        <div style={{ 
+          backgroundColor: 'rgba(220, 38, 38, 0.15)', color: '#fca5a5', padding: '30px', 
+          borderRadius: '16px', textAlign: 'center', border: '1px solid rgba(220, 38, 38, 0.4)', fontSize: '1.2rem' 
+        }}>
+          ❌ {error instanceof Error ? error.message : 'Error al conectar con la torre de control'}
+        </div>
+      )}
+
+      {/* Estado 3: Vacío (Sin viajes) [cite: 744] */}
+      {!cargando && !error && (!viajes || viajes.length === 0) && (
+        <div style={{ 
+          textAlign: 'center', padding: '60px', color: 'var(--texto-secundario)', 
+          border: '2px dashed var(--border-color)', borderRadius: '20px', 
+          background: 'rgba(0,0,0,0.1)', backdropFilter: 'blur(5px)' 
+        }}>
+          <h2 style={{ color: 'var(--texto-principal)', fontSize: '2rem' }}>Tu bitácora está vacía ✈️</h2>
+          <p style={{ fontSize: '1.2rem' }}>Aún no tienes destinos registrados. ¡Anímate a crear el primero arriba a la derecha!</p>
+        </div>
+      )}
+
+      {/* Estado 4: Éxito absoluto (Mapeo de tu TarjetaViaje) [cite: 294] */}
+      {!cargando && !error && viajes?.length > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '30px' }}>
+          {viajes.map((viaje: any) => (
+            <TarjetaViaje 
+              key={viaje._id} 
+              viaje={viaje} 
+              onDelete={eliminarViaje} // Inyectamos la función CRUD a tu tarjeta [cite: 263]
+            />
+          ))}
+        </div>
+      )}
+
     </div>
   );
 }
-=======
-  // ESTADO 4: ÉXITO
-=======
-  // ESTADO 4: ÉXITO (Lista de Viajes Renderizada)
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
-  // ==========================================
-  return (
-    <div style={{ padding: '30px 20px', maxWidth: '1200px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
-        <h1 style={{ color: 'var(--texto-principal)', textShadow: '0 2px 10px rgba(0,0,0,0.3)', fontWeight: '900', fontSize: '2.5rem' }}>
-          ✈️ Diario En Modo Avión
-        </h1>
-        <button style={btnStyle} onClick={() => navigate('/nuevo')}>+ Nueva Aventura</button>
-      </div>
-      
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '25px' }}>
-        {viajes.map((viaje) => (
-          <div key={viaje._id} style={glassCardStyle}>
-            <div style={{ width: '100%', height: '180px', borderRadius: '10px', overflow: 'hidden', marginBottom: '15px', backgroundColor: 'var(--border-color)', position: 'relative' }}>
-              {viaje.imagenUrl ? (
-                <img src={viaje.imagenUrl} alt={viaje.titulo} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              ) : (
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', fontSize: '3rem', opacity: 0.5 }}>📸</div>
-              )}
-              {/* Renderizado de Satisfacción */}
-              <div style={{ position: 'absolute', top: '10px', right: '10px', background: 'rgba(0,0,0,0.7)', padding: '4px 8px', borderRadius: '20px', fontWeight: 'bold', fontSize: '0.8rem', color: '#fcd34d' }}>
-                {Array(viaje.satisfaccion).fill('★').join('')}
-              </div>
-            </div>
-            <h3 style={{ color: 'var(--texto-principal)', margin: '0 0 5px 0', fontSize: '1.4rem' }}>{viaje.titulo}</h3>
-            <p style={{ color: '#0ea5e9', fontSize: '0.9rem', fontWeight: 'bold', margin: '0 0 10px 0' }}>📍 {viaje.ubicacion} • 📅 {new Date(viaje.fechaVisita).toLocaleDateString()}</p>
-            <p style={{ color: 'var(--texto-secundario)', fontSize: '0.95rem', lineHeight: '1.5' }}>{viaje.descripcion}</p>
-            
-            <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
-              <button style={{ flex: 1, padding: '8px', background: 'transparent', border: '1px solid #0ea5e9', color: '#0ea5e9', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', transition: 'all 0.3s' }}>Editar</button>
-              <button style={{ flex: 1, padding: '8px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid #ef4444', color: '#ef4444', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', transition: 'all 0.3s' }}>Eliminar</button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-<<<<<<< HEAD
-}
->>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
-=======
-}
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)

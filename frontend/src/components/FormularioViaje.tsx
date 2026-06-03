@@ -1,175 +1,124 @@
-import React, { useState, useRef } from 'react';
+import React from 'react';
 import { useForm } from 'react-hook-form';
-// import clienteAxios from '../api/axiosClient'; 
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+// Importamos tu cliente Axios configurado con interceptores [cite: 680, 715]
+import clienteAxios from '../api/axiosClient';
 import { toast } from 'react-toastify';
+// Importamos la herramienta de caché para sincronizar con la lista [cite: 744, 745]
+import { useQueryClient } from '@tanstack/react-query';
+
+// 1. VALIDACIÓN ESTRICTA ZOD (Elemento Nivel Excelente) [cite: 741]
+const viajeSchema = z.object({
+  titulo: z.string().min(1, "✈️ El título es obligatorio"),
+  descripcion: z.string().min(10, "📝 Describe un poco más tu experiencia (mín. 10 caracteres)"),
+  ubicacion: z.string().min(1, "📍 La ubicación es obligatoria"),
+  fechaVisita: z.string().min(1, "📅 Selecciona una fecha de vuelo")
+});
+
+type ViajeFormData = z.infer<typeof viajeSchema>;
 
 export default function FormularioViaje() {
-  const { register, handleSubmit, reset } = useForm();
-  const [cargando, setCargando] = useState(false);
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ViajeFormData>({
+    resolver: zodResolver(viajeSchema)
+  });
   
-  // Estado de Satisfacción en lugar de Calificación
-  const [satisfaccion, setSatisfaccion] = useState(5);
-  
-  // Estados para Drag & Drop (Nivel Arquitecto) [cite: 745]
-  const [imagen, setImagen] = useState<File | null>(null);
-  const [imagenPreview, setImagenPreview] = useState<string | null>(null);
-  const [dragActive, setDragActive] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const queryClient = useQueryClient();
 
-  const procesarArchivo = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      toast.error('❌ Por favor, sube solo imágenes (JPG, PNG).');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) { 
-      toast.error('❌ La imagen es muy pesada. Máximo 5MB.');
-      return;
-    }
-    setImagen(file);
-    const reader = new FileReader();
-    reader.onloadend = () => setImagenPreview(reader.result as string);
-    reader.readAsDataURL(file);
-  };
-
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault(); e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") setDragActive(true);
-    else if (e.type === "dragleave") setDragActive(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault(); e.stopPropagation();
-    setDragActive(false);
-    if (e.dataTransfer.files && e.dataTransfer.files) {
-      procesarArchivo(e.dataTransfer.files);
-    }
-  };
-
-  const manejarImagen = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]; 
-    if (file) procesarArchivo(file);
-  };
-
-  // Envío empaquetado (FormData) [cite: 740, 745]
-  const onSubmit = async (data: any) => {
-    if (!imagen) {
-      toast.warning("⚠️ No olvides adjuntar una foto de tu destino.");
-      return;
-    }
-    
-    setCargando(true);
+  // 2. MOTOR CRUD CON ACTUALIZACIÓN DE CACHÉ [cite: 725, 745]
+  const onSubmit = async (data: ViajeFormData) => {
     try {
-      const formData = new FormData();
-      formData.append('titulo', data.titulo);
-      formData.append('ubicacion', data.ubicacion);
-      formData.append('descripcion', data.descripcion);
-      formData.append('fechaVisita', data.fechaVisita);
-      formData.append('satisfaccion', satisfaccion.toString()); // Campo de BD actualizado
-      formData.append('imagen', imagen); 
-
-      // await clienteAxios.post('/viajes', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
-      await new Promise(resolve => setTimeout(resolve, 2000)); 
-      
-      toast.success("🗺️ ¡Aventura guardada con éxito en tu Diario!");
-      reset(); 
-      setSatisfaccion(5);
-      setImagen(null);
-      setImagenPreview(null);
+      await clienteAxios.post('/viajes', data);
+      toast.success("🗺️ ¡Aventura guardada con éxito en tu Bitácora!");
+      reset();
+      // ¡Magia! Le decimos a React Query que vuelva a buscar los viajes [cite: 745]
+      queryClient.invalidateQueries({ queryKey: ['misViajes'] }); 
     } catch (error: any) {
-      toast.error("❌ Error al guardar la aventura: " + error.message);
-    } finally {
-      setCargando(false);
+      toast.error("❌ Error al guardar la aventura: " + (error.response?.data?.message || error.message));
     }
-  };
-
-  const glassInputStyle = {
-    width: '100%', padding: '14px', borderRadius: '10px', 
-    border: '1px solid rgba(255, 255, 255, 0.4)', fontSize: '1rem',
-    backgroundColor: 'rgba(255, 255, 255, 0.9)', 
-    color: '#0f172a', outline: 'none',
-    transition: 'all 0.3s ease', boxSizing: 'border-box' as const
   };
 
   return (
-    <div style={{ width: '100%', maxWidth: '800px', margin: '40px auto', padding: '30px', background: 'rgba(255,255,255,0.6)', backdropFilter: 'blur(15px)', borderRadius: '20px', boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}>
-      <h2 style={{ color: '#0f172a', marginBottom: '25px', fontSize: '2rem', textAlign: 'center' }}>Registrar Nueva Aventura ✈️</h2>
-      
-      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
+    <div style={{ 
+      padding: '35px', 
+      width: '100%', 
+      boxSizing: 'border-box', 
+      backgroundColor: '#ffffff', 
+      borderRadius: '16px', 
+      boxShadow: '0 10px 25px rgba(0,0,0,0.05)', 
+      border: '1px solid #f1f5f9'
+    }}>
+      {/* Título en azul marino profundo (#0f172a) [cite: 425, 773] */}
+      <h2 style={{ 
+        color: '#0f172a', 
+        borderBottom: '3px solid #0ea5e9', 
+        paddingBottom: '12px',
+        marginTop: '0',
+        fontSize: '1.8rem',
+        textAlign: 'center'
+      }}>
+        ✈️ Registrar Nuevo Destino
+      </h2>
+
+      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginTop: '25px' }}>
         
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '20px' }}>
-          <div>
-            <label style={{ display: 'block', marginBottom: '8px', color: '#334155', fontWeight: 'bold' }}>Título de la Aventura</label>
-            <input {...register('titulo', { required: true })} placeholder="Ej. Atardecer en Tulum" style={glassInputStyle} />
-          </div>
-          <div>
-            <label style={{ display: 'block', marginBottom: '8px', color: '#334155', fontWeight: 'bold' }}>📍 Ubicación</label>
-            <input {...register('ubicacion', { required: true })} placeholder="Ej. Quintana Roo, México" style={glassInputStyle} />
-          </div>
+        <div>
+          <input 
+            {...register('titulo')} 
+            placeholder="Título del viaje (ej. Aventura en Cancún)" 
+            style={{ width: '100%', boxSizing: 'border-box', padding: '14px', borderRadius: '8px', border: errors.titulo ? '1px solid #ef4444' : '1px solid #cbd5e1', fontSize: '1rem', backgroundColor: '#f8fafc', color: '#0f172a' }} 
+          />
+          {errors.titulo && <span style={{ color: '#ef4444', fontSize: '0.85rem' }}>{errors.titulo.message}</span>}
         </div>
 
         <div>
-          <label style={{ display: 'block', marginBottom: '8px', color: '#334155', fontWeight: 'bold' }}>📝 Diario de Viaje</label>
-          <textarea {...register('descripcion', { required: true })} placeholder="Describe los colores, los olores, la experiencia..." rows={4} style={{ ...glassInputStyle, resize: 'vertical' }} />
+          <textarea 
+            {...register('descripcion')} 
+            placeholder="Describe tu experiencia (mínimo 10 caracteres)..." 
+            rows={4} 
+            style={{ width: '100%', boxSizing: 'border-box', padding: '14px', borderRadius: '8px', border: errors.descripcion ? '1px solid #ef4444' : '1px solid #cbd5e1', fontSize: '1rem', backgroundColor: '#f8fafc', resize: 'vertical', color: '#0f172a' }} 
+          />
+          {errors.descripcion && <span style={{ color: '#ef4444', fontSize: '0.85rem' }}>{errors.descripcion.message}</span>}
         </div>
-        
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', alignItems: 'center' }}>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
           <div>
-            <label style={{ display: 'block', marginBottom: '8px', color: '#334155', fontWeight: 'bold' }}>📅 Fecha de Visita</label>
-            <input type="date" {...register('fechaVisita', { required: true })} style={glassInputStyle} />
+            <input 
+              {...register('ubicacion')} 
+              placeholder="Ubicación (ej. Quintana Roo)" 
+              style={{ width: '100%', boxSizing: 'border-box', padding: '14px', borderRadius: '8px', border: errors.ubicacion ? '1px solid #ef4444' : '1px solid #cbd5e1', fontSize: '1rem', backgroundColor: '#f8fafc', color: '#0f172a' }} 
+            />
+            {errors.ubicacion && <span style={{ color: '#ef4444', fontSize: '0.85rem' }}>{errors.ubicacion.message}</span>}
           </div>
-          
-          <div style={{ textAlign: 'center', backgroundColor: 'rgba(255,255,255,0.7)', padding: '10px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.4)' }}>
-            <label style={{ display: 'block', marginBottom: '5px', color: '#334155', fontWeight: 'bold' }}>⭐ Nivel de Satisfacción</label>
-            <div style={{ fontSize: '1.8rem', cursor: 'pointer', display: 'flex', justifyContent: 'center', gap: '5px' }}>
-              {[1-5].map(estrella => (
-                <span key={estrella} onClick={() => setSatisfaccion(estrella)} style={{ color: estrella <= satisfaccion ? '#f59e0b' : '#cbd5e1', transition: 'color 0.2s' }}>
-                  ★
-                </span>
-              ))}
-            </div>
+          <div>
+            <input 
+              type="date" 
+              {...register('fechaVisita')} 
+              style={{ width: '100%', boxSizing: 'border-box', padding: '14px', borderRadius: '8px', border: errors.fechaVisita ? '1px solid #ef4444' : '1px solid #cbd5e1', fontSize: '1rem', backgroundColor: '#f8fafc', color: '#0f172a' }} 
+            />
+            {errors.fechaVisita && <span style={{ color: '#ef4444', fontSize: '0.85rem' }}>{errors.fechaVisita.message}</span>}
           </div>
         </div>
 
-        <div>
-          <label style={{ display: 'block', marginBottom: '8px', color: '#334155', fontWeight: 'bold' }}>📸 Fotografía del Destino</label>
-          <div 
-            style={{ 
-              border: `2px dashed ${dragActive ? '#10b981' : '#0ea5e9'}`, 
-              borderRadius: '12px', padding: '30px', 
-              textAlign: 'center', 
-              backgroundColor: dragActive ? 'rgba(16, 185, 129, 0.1)' : 'rgba(255, 255, 255, 0.6)',
-              position: 'relative', overflow: 'hidden', transition: 'all 0.3s'
-            }}
-            onDragEnter={handleDrag} onDragLeave={handleDrag} onDragOver={handleDrag} onDrop={handleDrop}
-          >
-            {imagenPreview ? (
-              <div style={{ position: 'relative' }}>
-                <img src={imagenPreview} alt="Vista previa" style={{ maxWidth: '100%', maxHeight: '200px', borderRadius: '8px', objectFit: 'cover' }} />
-                <button type="button" onClick={() => { setImagen(null); setImagenPreview(null); }} style={{ position: 'absolute', top: '10px', right: '10px', background: '#ef4444', color: 'white', border: 'none', borderRadius: '50%', width: '30px', height: '30px', cursor: 'pointer', fontWeight: 'bold' }}>✕</button>
-              </div>
-            ) : (
-              <>
-                <div style={{ fontSize: '3rem', marginBottom: '10px' }}>☁️</div>
-                <p style={{ color: '#0ea5e9', fontWeight: 'bold', margin: '0 0 10px 0' }}>Arrastra tu foto aquí o haz clic para explorar</p>
-                <p style={{ color: '#64748b', fontSize: '0.85rem', margin: 0 }}>Soporta JPG, PNG (Max 5MB)</p>
-                <input ref={inputRef} type="file" accept="image/*" onChange={manejarImagen} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }} />
-              </>
-            )}
-          </div>
-        </div>
-        
         <button 
-          type="submit" disabled={cargando}
+          type="submit" 
+          disabled={isSubmitting}
           style={{ 
-            padding: '16px', marginTop: '10px',
-            background: cargando ? '#94a3b8' : 'linear-gradient(135deg, #0ea5e9 0%, #10b981 100%)', 
-            color: '#ffffff', border: 'none', borderRadius: '10px', 
-            cursor: cargando ? 'not-allowed' : 'pointer', fontWeight: '900', fontSize: '1.2rem',
-            textTransform: 'uppercase', letterSpacing: '2px', transition: 'all 0.3s ease',
-            boxShadow: cargando ? 'none' : '0 8px 20px rgba(16, 185, 129, 0.3)'
-          }}
-        >
-          {cargando ? '✈️ Guardando en diario...' : '🎒 Guardar Aventura'}
+            padding: '16px', 
+            marginTop: '10px',
+            backgroundColor: isSubmitting ? '#94a3b8' : '#0ea5e9', 
+            color: '#ffffff', 
+            border: 'none', 
+            borderRadius: '8px', 
+            cursor: isSubmitting ? 'not-allowed' : 'pointer', 
+            fontWeight: '800',
+            fontSize: '1.1rem',
+            textTransform: 'uppercase',
+            letterSpacing: '1px',
+            transition: 'all 0.3s ease',
+            boxShadow: '0 4px 6px rgba(14, 165, 233, 0.2)'
+          }}>
+          {isSubmitting ? '⏳ Guardando destino...' : '🗺️ Guardar Aventura'}
         </button>
       </form>
     </div>

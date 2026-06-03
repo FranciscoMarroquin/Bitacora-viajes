@@ -1,135 +1,38 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+/* ========================================================
+   SISTEMA DE DISEÑO: DIARIO EN MODO AVIÓN [cite: 411]
+   ======================================================== */
 
-/* Variables Globales (Modo Claro - Tu diseño original) [cite: 102] */
 :root {
-  --texto-principal: #0f172a;
-  --texto-secundario: #475569;
-  --nav-bg: rgba(255, 255, 255, 0.75);
-  --tarjeta-bg: rgba(255, 255, 255, 0.85);
+  /* Tema Claro (Día de Vuelo) */
+  --bg-app: url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat fixed;
+  --tarjeta-bg: rgba(255, 255, 255, 0.15); /* Cristal transparente */
+  --border-color: rgba(255, 255, 255, 0.3);
   --input-bg: rgba(255, 255, 255, 0.7);
-  --border-color: rgba(255, 255, 255, 0.5);
-  --bg-overlay: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.3));
-  --sombra: 0 8px 32px rgba(31, 38, 135, 0.15);
+  --texto-principal: #ffffff;
+  --sombra: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
 }
 
-/* Variables Globales (Modo Oscuro Profundo) [cite: 103] */
-.modo-oscuro {
+/* Integración Nivel Excelente: Modo Oscuro de Cristian [cite: 750] */
+[data-theme='dark'], .dark-mode, body.dark {
+  /* Tema Oscuro (Vuelo Nocturno) */
+  --bg-app: url('https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat fixed;
+  --tarjeta-bg: rgba(15, 23, 42, 0.4); /* Cristal oscuro */
+  --border-color: rgba(255, 255, 255, 0.1);
+  --input-bg: rgba(15, 23, 42, 0.6);
   --texto-principal: #f8fafc;
-  --texto-secundario: #94a3b8;
-  --nav-bg: rgba(15, 23, 42, 0.85);
-  --tarjeta-bg: rgba(15, 23, 42, 0.85);
-  --input-bg: rgba(30, 41, 59, 0.8);
-  --border-color: rgba(255, 255, 255, 0.08);
-  --bg-overlay: linear-gradient(rgba(2,6,23,0.85), rgba(2,6,23,0.95));
-  --sombra: 0 8px 32px rgba(0, 0, 0, 0.8);
+  --sombra: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
+/* Base inmersiva de 100vh para el Login */
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  color: var(--texto-principal);
-  /* El fondo espectacular reacciona al modo oscuro automáticamente */
-  background-image: var(--bg-overlay), url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  min-height: 100vh;
-  transition: all 0.4s ease;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-thumb { background-color: var(--texto-secundario); border-radius: 4px; }
-<<<<<<< HEAD
-=======
-/* src/index.css */
-/* Reset global de nivel Arquitecto para eliminar bordes del navegador [cite: 39, 71] */
-html, body {
   margin: 0;
-  padding: 0;
-  width: 100%;
   min-height: 100vh;
-  box-sizing: border-box;
-  background-color: #f8fafc;
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
-}
-
-/* Asegura que el padding no rompa los anchos [cite: 34] */
-*, *::before, *::after {
-  box-sizing: inherit;
-}
->>>>>>> ffba967 (ft: feat: implementacion nivel excelente (dark mode, search filter, metrics dashboard))
-=======
-/* Importamos una fuente moderna y legible */
-=======
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
-
-/* Variables Globales (Modo Claro - Tu diseño original) [cite: 102] */
-:root {
-  --texto-principal: #0f172a;
-  --texto-secundario: #475569;
-  --nav-bg: rgba(255, 255, 255, 0.75);
-  --tarjeta-bg: rgba(255, 255, 255, 0.85);
-  --input-bg: rgba(255, 255, 255, 0.7);
-  --border-color: rgba(255, 255, 255, 0.5);
-  --bg-overlay: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.3));
-  --sombra: 0 8px 32px rgba(31, 38, 135, 0.15);
-}
-
-/* Variables Globales (Modo Oscuro Profundo - Cambios drásticos) [cite: 103] */
-.modo-oscuro {
-  --texto-principal: #f8fafc;
-  --texto-secundario: #94a3b8;
-  --nav-bg: rgba(15, 23, 42, 0.85);
-  --tarjeta-bg: rgba(15, 23, 42, 0.85);
-  --input-bg: rgba(30, 41, 59, 0.8);
-  --border-color: rgba(255, 255, 255, 0.08);
-  --bg-overlay: linear-gradient(rgba(2,6,23,0.85), rgba(2,6,23,0.95));
-  --sombra: 0 8px 32px rgba(0, 0, 0, 0.8);
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
+  background: var(--bg-app);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   color: var(--texto-principal);
-  /* El fondo espectacular ahora es global y reacciona al modo oscuro automáticamente */
-  background-image: var(--bg-overlay), url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  min-height: 100vh;
-  transition: all 0.4s ease;
+  transition: background 0.5s ease;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+* {
+  box-sizing: border-box; /* Modelo de caja predecible [cite: 34] */
 }
-
-<<<<<<< HEAD
-/* Opcional: Estilo sutil para scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-thumb {
-  background-color: #cbd5e1;
-  border-radius: 4px;
-}
->>>>>>> 830b9fe (feat(ui): implementacion de Login inmersivo, Rutas Protegidas, y Formulario con Drag & Drop para el Diario En Modo Avion)
-=======
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-thumb { background-color: var(--texto-secundario); border-radius: 4px; }
->>>>>>> fb9a102 (feat(ui): finalizacion de vistas, modo oscuro y rbac admin)
-=======
-
->>>>>>> 865c9b3 (fix: importar estilos globales y UI)
