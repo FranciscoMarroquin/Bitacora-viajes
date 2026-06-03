@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 
 import LayoutPrincipal from './layouts/LayoutPrincipal';
 import RutaProtegida from './components/RutaProtegida';
@@ -11,6 +12,7 @@ import Login from './components/Login';
 import Register from './pages/Register';
 import ListaViajes from './components/ListaViajes';
 import FormularioViaje from './components/FormularioViaje';
+import EditarViaje from './components/EditarViaje';
 import VistaAdmin from './components/VistaAdmin';
 
 const queryClient = new QueryClient();
@@ -19,6 +21,7 @@ export default function App() {
   const [busqueda, setBusqueda] = useState('');
 
   return (
+    <ThemeProvider>
     <QueryClientProvider client={queryClient}>
       <ToastContainer
         position="top-right"
@@ -141,6 +144,9 @@ export default function App() {
                     {/* ── Admin ── */}
                     <Route path="/admin" element={<VistaAdmin />} />
 
+                    {/* ── Editar viaje ── */}
+                    <Route path="/editar/:id" element={<EditarViaje />} />
+
                     <Route path="*" element={<Navigate to="/" replace />} />
 
                   </Routes>
@@ -151,5 +157,6 @@ export default function App() {
         </Routes>
       </AuthProvider>
     </QueryClientProvider>
+    </ThemeProvider>
   );
 }

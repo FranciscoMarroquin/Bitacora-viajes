@@ -1,12 +1,17 @@
-import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useAuth } from '../context/useAuth';
+import { useTheme } from '../context/ThemeContext';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [darkMode, setDarkMode] = useState(true);
+  const { isDark, toggleTheme } = useTheme();
+
+  const navBg = isDark ? 'rgba(6, 11, 24, 0.92)' : 'rgba(255, 255, 255, 0.92)';
+  const navBorder = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.08)';
+  const logoColor = isDark ? '#f0f6ff' : '#0f172a';
+  const nameColor = isDark ? '#cbd5e1' : '#475569';
 
   const handleLogout = () => {
     logout();
@@ -24,7 +29,7 @@ export default function Navbar() {
     fontFamily: 'DM Sans, sans-serif',
     fontWeight: 500,
     fontSize: '0.92rem',
-    color: isActive ? '#22d3ee' : '#94a3b8',
+    color: isActive ? '#22d3ee' : (isDark ? '#94a3b8' : '#475569'),
     background: isActive ? 'rgba(34,211,238,0.08)' : 'transparent',
     border: isActive ? '1px solid rgba(34,211,238,0.2)' : '1px solid transparent',
     transition: 'all 0.2s ease',
@@ -44,10 +49,11 @@ export default function Navbar() {
       justifyContent: 'space-between',
       padding: '0 28px',
       height: '64px',
-      background: 'rgba(6, 11, 24, 0.92)',
+      background: navBg,
       backdropFilter: 'blur(20px)',
-      borderBottom: '1px solid rgba(255,255,255,0.07)',
-      boxShadow: '0 1px 20px rgba(0,0,0,0.4)',
+      borderBottom: `1px solid ${navBorder}`,
+      boxShadow: isDark ? '0 1px 20px rgba(0,0,0,0.4)' : '0 1px 12px rgba(0,0,0,0.08)',
+      transition: 'background 0.3s, border-color 0.3s',
     }}>
 
       {/* ── LOGO ── */}
@@ -57,8 +63,9 @@ export default function Navbar() {
           fontFamily: 'Syne, sans-serif',
           fontWeight: 800,
           fontSize: '1.1rem',
-          color: '#f0f6ff',
+          color: logoColor,
           letterSpacing: '-0.01em',
+          transition: 'color 0.3s',
         }}>
           Diario En{' '}
           <span style={{ color: '#22d3ee' }}>Modo Avión</span>
@@ -77,7 +84,7 @@ export default function Navbar() {
           {isAdmin && (
             <NavLink to="/admin" style={({ isActive }) => ({
               ...linkStyle({ isActive }),
-              color: isActive ? '#f59e0b' : '#94a3b8',
+              color: isActive ? '#f59e0b' : (isDark ? '#94a3b8' : '#475569'),
               background: isActive ? 'rgba(245,158,11,0.1)' : 'transparent',
               border: isActive ? '1px solid rgba(245,158,11,0.25)' : '1px solid transparent',
             })}>
@@ -90,17 +97,22 @@ export default function Navbar() {
       {/* ── ACCIONES DERECHA ── */}
       {user && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          {/* Toggle modo oscuro */}
+
+          {/* Toggle modo oscuro/claro */}
           <button
-            onClick={() => setDarkMode(!darkMode)}
-            title="Modo oscuro"
+            onClick={toggleTheme}
+            title={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
             style={{
-              background: 'transparent', border: 'none',
-              fontSize: '1.2rem', cursor: 'pointer', padding: '6px',
-              borderRadius: '8px', transition: 'background 0.2s',
+              background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
+              border: `1px solid ${isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)'}`,
+              fontSize: '1.1rem',
+              cursor: 'pointer',
+              padding: '6px 10px',
+              borderRadius: '8px',
+              transition: 'all 0.2s',
             }}
           >
-            {darkMode ? '🌙' : '☀️'}
+            {isDark ? '☀️' : '🌙'}
           </button>
 
           {/* Avatar + nombre */}
@@ -110,14 +122,14 @@ export default function Navbar() {
               background: 'linear-gradient(135deg, #06b6d4, #14b8a6)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               color: '#fff', fontWeight: 700, fontSize: '0.9rem',
-              fontFamily: 'Syne, sans-serif',
-              flexShrink: 0,
+              fontFamily: 'Syne, sans-serif', flexShrink: 0,
             }}>
               {inicial}
             </div>
             <span style={{
-              color: '#cbd5e1', fontSize: '0.88rem', fontWeight: 500,
+              color: nameColor, fontSize: '0.88rem', fontWeight: 500,
               maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+              transition: 'color 0.3s',
             }}>
               {isAdmin ? `👑 ${nombre}` : nombre}
             </span>
