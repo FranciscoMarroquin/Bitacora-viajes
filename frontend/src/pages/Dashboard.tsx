@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -73,7 +73,7 @@ export default function VistaViajes() {
               fechaVisita: viaje.fechaVisita || viaje.fechaVuelo || viaje.createdAt,
               imagenes: viaje.imagenes || viaje.attachments || []
             }}
-            onDelete={eliminarViaje} 
+            onEliminar={eliminarViaje} 
           />
         ))}
       </div>

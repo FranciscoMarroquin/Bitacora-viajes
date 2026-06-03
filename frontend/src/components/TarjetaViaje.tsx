@@ -42,7 +42,7 @@ export default function TarjetaViaje({ viaje, onEliminar }: ViajeProps) {
 
   // Fallback de imagen con acceso corregido al índice  [cite: 744]
   const imagenUrl = viaje.imagenes && viaje.imagenes.length > 0
-    ? viaje.imagenes.url
+    ? viaje.imagenes[0].url
     : 'https://images.unsplash.com/photo-1488085061387-422e29b40080?auto=format&fit=crop&w=400&q=80';
 
   return (
