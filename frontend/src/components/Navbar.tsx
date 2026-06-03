@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 // Importamos el cerebro de la autenticación de Cristian [cite: 717]
@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
   // Extraemos el usuario actual y la función destructora de sesión (logout) [cite: 718, 742]
-  const { usuario, logout } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -33,7 +33,7 @@ export default function Navbar() {
       </Link>
 
       {/* Renderizado condicional: Solo mostrar controles si el usuario está logueado [cite: 291] */}
-      {usuario && (
+      {user && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           <span style={{ color: 'var(--texto-principal)', fontWeight: 500 }}>
             Pasajero: <strong style={{color: '#0ea5e9'}}>{usuario.nombre || usuario.email}</strong>

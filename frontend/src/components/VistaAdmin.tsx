@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
 import { Navigate } from 'react-router-dom';
@@ -17,7 +17,7 @@ export default function VistaAdmin() {
 
   // 3. RBAC: Escudo de Seguridad por Rol [cite: 602, 690, 751]
   // Si el usuario no tiene la credencial de 'admin', lo expulsamos al inicio
-  if (user?.role !== 'admin') {
+ if (user?.rol !== 'admin') {
     return <Navigate to="/" replace />;
   }
 
