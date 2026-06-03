@@ -1,4 +1,4 @@
-import React from 'react';
+
 // FUSIÓN: Usamos la bóveda de estado de tu compañero para el Nivel Excelente [cite: 744]
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
