@@ -1,52 +1,78 @@
-import { createContext, useContext, useState } from 'react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import type { AuthLoginPayload, User } from '../types/auth.types';
+import { AuthContext } from './auth-context';
 
-// 1. Interfaces estrictas y auto-contenidas (Sin depender de archivos externos) [cite: 782]
-export interface LoginResponse {
-  usuario: { nombre: string; email: string; rol: string };
-  token: string;
-}
+const normalizeUser = (rawUser: unknown): User | null => {
+  if (!rawUser || typeof rawUser !== 'object') return null;
 
-export interface AuthContextType {
-  usuario: { nombre: string; email: string; rol: string } | null;
-  login: (data: LoginResponse) => void;
-  logout: () => void;
-}
+  const candidate = rawUser as {
+    id?: string;
+    _id?: string;
+    name?: string;
+    nombre?: string;
+    email?: string;
+    role?: string;
+    rol?: string;
+  };
 
-// 2. Creación del contexto
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+  if (!candidate.email) return null;
 
-// 3. Proveedor del Contexto
+  return {
+    id: candidate.id ?? candidate._id ?? '',
+    name: candidate.name ?? candidate.nombre ?? candidate.email,
+    email: candidate.email,
+    role: candidate.role ?? candidate.rol ?? 'user',
+  };
+};
+
+const readStoredUser = () => {
+  const savedUser = localStorage.getItem('user') ?? localStorage.getItem('usuario');
+  if (!savedUser) return null;
+
+  try {
+    return normalizeUser(JSON.parse(savedUser));
+  } catch {
+    localStorage.removeItem('user');
+    localStorage.removeItem('usuario');
+    return null;
+  }
+};
+
+const normalizeLoginPayload = (data: AuthLoginPayload) => {
+  const rawUser = 'user' in data ? data.user : data.usuario;
+  return {
+    token: data.token,
+    user: normalizeUser(rawUser),
+  };
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  
-  // Inicialización perezosa: lee el disco duro para persistir sesión [cite: 717]
-  const [usuario, setUsuario] = useState<{ nombre: string; email: string; rol: string } | null>(() => {
-    const usuarioGuardado = localStorage.getItem('usuario');
-    return usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
-  });
+  const [user, setUser] = useState<User | null>(() => readStoredUser());
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
 
-  const login = (data: LoginResponse) => {
-    localStorage.setItem('token', data.token); 
-    localStorage.setItem('usuario', JSON.stringify(data.usuario)); 
-    setUsuario(data.usuario);
+  const login = (data: AuthLoginPayload) => {
+    const normalized = normalizeLoginPayload(data);
+    if (!normalized.user) return;
+
+    localStorage.setItem('user', JSON.stringify(normalized.user));
+    localStorage.removeItem('usuario');
+    localStorage.setItem('token', normalized.token);
+
+    setUser(normalized.user);
+    setToken(normalized.token);
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
+    localStorage.removeItem('user');
     localStorage.removeItem('usuario');
-    setUsuario(null);
+    localStorage.removeItem('token');
+    setUser(null);
+    setToken(null);
   };
 
   return (
-    <AuthContext.Provider value={{ usuario, login, logout }}>
+    <AuthContext.Provider value={{ user, token, isAuthenticated: Boolean(user && token), login, logout }}>
       {children}
     </AuthContext.Provider>
   );
 }
-
-// 4. Hook personalizado para el resto de la Bitácora [cite: 717]
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth debe usarse dentro de AuthProvider");
-  return context;
-};

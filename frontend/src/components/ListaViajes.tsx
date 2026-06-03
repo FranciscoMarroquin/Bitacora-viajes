@@ -1,98 +1,177 @@
 import { useMemo } from 'react';
-// Importamos el motor de caché de tu equipo [cite: 744]
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import clienteAxios from '../api/axiosClient';
+import TarjetaViaje, { type Viaje } from './TarjetaViaje';
 
-// Importamos TU tarjeta [cite: 235]
-import TarjetaViaje from './TarjetaViaje';
-
-// Interfaz TypeScript para recibir la prop del buscador [cite: 263]
-export default function ListaViajes({ terminoBusqueda = '' }: { terminoBusqueda?: string }) {
-  
-  // 1. TU ESQUELETO DE CARGA (Core Mínimo #8 - Nivel Excelente) [cite: 744]
-  const TarjetaSkeleton = () => (
-    <div style={{ 
-      backgroundColor: 'rgba(255,255,255,0.1)', 
-      height: '350px', 
-      borderRadius: '12px', 
-      animation: 'pulse 1.5s infinite',
-      border: '1px solid var(--border-color)' 
-    }}></div>
+// Skeleton card
+function TarjetaSkeleton() {
+  return (
+    <div style={{
+      background: 'rgba(17,31,58,0.6)',
+      borderRadius: '16px',
+      height: '340px',
+      border: '1px solid rgba(255,255,255,0.07)',
+      background: 'linear-gradient(90deg, rgba(17,31,58,0.6) 25%, rgba(23,40,72,0.4) 50%, rgba(17,31,58,0.6) 75%)',
+      backgroundSize: '200% 100%',
+      animation: 'shimmer 1.5s infinite',
+    }} />
   );
+}
 
-  // 2. CONEXIÓN AL BACKEND (Reemplaza el useEffect manual) [cite: 721, 744]
-  const { data: viajes = [], isLoading: cargando, error, refetch } = useQuery({
+// Inspiración para estado vacío
+const INSPIRACION = [
+  { emoji: '🏖️', titulo: 'Playas Ocultas', desc: 'Registra esa arena blanca y el sonido del mar.' },
+  { emoji: '⛰️', titulo: 'Rutas de Montaña', desc: 'Inmortaliza el esfuerzo de llegar a la cima.' },
+  { emoji: '🏛️', titulo: 'Ciudades Históricas', desc: 'Guarda los secretos de las calles antiguas.' },
+];
+
+export default function ListaViajes({ terminoBusqueda = '' }: { terminoBusqueda?: string }) {
+  const navigate = useNavigate();
+
+  const { data: viajes = [], isLoading, error, refetch } = useQuery<Viaje[]>({
     queryKey: ['misViajes'],
     queryFn: async () => {
-      const respuesta = await clienteAxios.get('/viajes');
-      return respuesta.data;
-    }
+      const resp = await clienteAxios.get<Viaje[]>('/viajes');
+      return resp.data;
+    },
   });
 
-  // 3. LÓGICA DE ELIMINACIÓN CONECTADA A LA API [cite: 727]
-  const manejarEliminacion = async (idEliminado: string) => {
-    try {
-      await clienteAxios.delete(`/viajes/${idEliminado}`);
-      refetch(); // React Query actualiza la pantalla automáticamente sin recargar
-    } catch (err) {
-      console.error('Error al eliminar la bitácora:', err);
-    }
+  const manejarEliminacion = async (id: string) => {
+    await clienteAxios.delete(`/viajes/${id}`);
+    await refetch();
   };
 
-  // 4. LÓGICA AVANZADA DE GOYTIA: Filtrado dinámico [cite: 380, 751]
   const viajesFiltrados = useMemo(() => {
-    if (!terminoBusqueda) return viajes;
-    const busqueda = terminoBusqueda.toLowerCase();
-    return viajes.filter((v: any) => 
-      v.titulo?.toLowerCase().includes(busqueda) || 
-      v.ubicacion?.toLowerCase().includes(busqueda)
-    );
+    if (!terminoBusqueda.trim()) return viajes;
+    const q = terminoBusqueda.toLowerCase();
+    return viajes.filter((v) => {
+      const titulo = v.titulo ?? v.title ?? v.destination ?? v.destino ?? '';
+      const ubicacion = v.ubicacion ?? v.destination ?? v.destino ?? '';
+      return titulo.toLowerCase().includes(q) || ubicacion.toLowerCase().includes(q);
+    });
   }, [viajes, terminoBusqueda]);
 
-  // 5. RENDERIZADO CONDICIONAL Y VISUAL
-  return (
-    <>
-      {/* CSS inyectado para lograr la animación suave [cite: 401] */}
-      <style>{`@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }`}</style>
-      
-      {/* ESTADO 1: Cargando con Skeletons [cite: 744] */}
-      {cargando && (
+  // ── Loading ──
+  if (isLoading) {
+    return (
+      <>
+        <style>{`@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }`}</style>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
-          <TarjetaSkeleton /><TarjetaSkeleton /><TarjetaSkeleton />
+          <TarjetaSkeleton /> <TarjetaSkeleton /> <TarjetaSkeleton />
         </div>
-      )}
+      </>
+    );
+  }
 
-      {/* ESTADO 2: Falla de red/servidor [cite: 743] */}
-      {error && !cargando && (
-        <div style={{ backgroundColor: 'rgba(220, 38, 38, 0.15)', color: '#fca5a5', padding: '20px', borderRadius: '8px', textAlign: 'center', fontWeight: 'bold', border: '1px solid rgba(220, 38, 38, 0.4)' }}>
-          ❌ Error al conectar con la torre de control.
-        </div>
-      )}
+  // ── Error ──
+  if (error) {
+    return (
+      <div style={{
+        background: 'rgba(239,68,68,0.1)',
+        border: '1px solid rgba(239,68,68,0.3)',
+        borderRadius: '12px',
+        padding: '24px',
+        textAlign: 'center',
+        color: '#fca5a5',
+        fontWeight: 500,
+      }}>
+        ⚠️ Error al conectar con la torre de control. Verifica tu conexión.
+      </div>
+    );
+  }
 
-      {/* ESTADO 3: Bitácora vacía o Búsqueda sin resultados [cite: 744] */}
-      {!cargando && !error && viajesFiltrados.length === 0 && (
-        <div style={{ 
-          textAlign: 'center', padding: '60px 20px', backgroundColor: 'var(--tarjeta-bg)', 
-          backdropFilter: 'blur(10px)', borderRadius: '12px', border: '1px dashed var(--border-color)' 
+  // ── Vacío (sin viajes registrados aún) ──
+  if (viajes.length === 0) {
+    return (
+      <div style={{
+        background: 'rgba(11,20,38,0.6)',
+        border: '1px solid rgba(255,255,255,0.08)',
+        borderRadius: '20px',
+        padding: '60px 40px',
+        textAlign: 'center',
+        animation: 'fadeInUp 0.4s ease',
+      }}>
+        <style>{`@keyframes fadeInUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }`}</style>
+
+        <h2 style={{
+          fontFamily: 'Syne, sans-serif', fontWeight: 800,
+          fontSize: '1.8rem', color: '#f0f6ff', marginBottom: '12px',
         }}>
-          <div style={{ fontSize: '4rem', marginBottom: '15px' }}>🔍</div>
-          <h3 style={{ color: 'var(--texto-principal)', fontSize: '1.5rem', margin: '0 0 10px 0' }}>No encontramos aventuras</h3>
-          <p style={{ color: 'var(--texto-secundario)' }}>Intenta buscar con otra palabra o sella un nuevo pasaporte.</p>
-        </div>
-      )}
+          Tu pasaporte está listo, tu diario está en blanco ✈️
+        </h2>
+        <p style={{ color: '#64748b', fontSize: '1rem', marginBottom: '40px' }}>
+          Toda gran historia comienza con un primer paso. Aquí tienes un poco de inspiración:
+        </p>
 
-      {/* ESTADO 4: Éxito (El Grid de Tarjetas original de Goytia) [cite: 294, 423] */}
-      {!cargando && !error && viajesFiltrados.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
-          {viajesFiltrados.map((viaje: any) => (
-            <TarjetaViaje 
-              key={viaje._id} 
-              viaje={viaje} 
-              onEliminar={manejarEliminacion} 
-            />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '40px' }}>
+          {INSPIRACION.map((item) => (
+            <div key={item.titulo} style={{
+              background: 'rgba(17,31,58,0.8)',
+              border: '1px solid rgba(255,255,255,0.08)',
+              borderRadius: '14px',
+              padding: '28px 20px',
+              transition: 'border-color 0.2s, transform 0.2s',
+              cursor: 'default',
+            }}>
+              <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>{item.emoji}</div>
+              <h3 style={{ fontFamily: 'Syne, sans-serif', fontWeight: 700, color: '#f0f6ff', fontSize: '1rem', marginBottom: '8px' }}>
+                {item.titulo}
+              </h3>
+              <p style={{ color: '#64748b', fontSize: '0.88rem', lineHeight: '1.5' }}>{item.desc}</p>
+            </div>
           ))}
         </div>
-      )}
-    </>
+
+        <button
+          onClick={() => navigate('/nuevo')}
+          style={{
+            padding: '16px 36px',
+            background: 'linear-gradient(135deg, #06b6d4, #14b8a6)',
+            color: '#fff',
+            border: 'none',
+            borderRadius: '12px',
+            fontFamily: 'Syne, sans-serif',
+            fontWeight: 700,
+            fontSize: '1rem',
+            textTransform: 'uppercase',
+            letterSpacing: '0.06em',
+            cursor: 'pointer',
+            boxShadow: '0 4px 20px rgba(6,182,212,0.35)',
+            transition: 'transform 0.15s, box-shadow 0.15s',
+          }}
+        >
+          🧳 Registrar mi Primera Aventura
+        </button>
+      </div>
+    );
+  }
+
+  // ── Sin resultados de búsqueda ──
+  if (viajesFiltrados.length === 0) {
+    return (
+      <div style={{
+        background: 'rgba(17,31,58,0.6)',
+        border: '1px dashed rgba(255,255,255,0.12)',
+        borderRadius: '16px',
+        padding: '60px 20px',
+        textAlign: 'center',
+      }}>
+        <div style={{ fontSize: '3.5rem', marginBottom: '12px' }}>🔍</div>
+        <h3 style={{ fontFamily: 'Syne, sans-serif', fontWeight: 700, color: '#f0f6ff', fontSize: '1.3rem', marginBottom: '8px' }}>
+          No encontramos aventuras
+        </h3>
+        <p style={{ color: '#64748b' }}>Intenta buscar con otra palabra o registra un nuevo destino.</p>
+      </div>
+    );
+  }
+
+  // ── Lista con viajes ──
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
+      {viajesFiltrados.map((viaje) => (
+        <TarjetaViaje key={viaje._id} viaje={viaje} onDelete={manejarEliminacion} />
+      ))}
+    </div>
   );
 }

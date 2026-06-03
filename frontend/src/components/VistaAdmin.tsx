@@ -1,70 +1,197 @@
-
-import { useQuery } from '@tanstack/react-query';
-import { useAuth } from '../context/AuthContext';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Navigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { useAuth } from '../context/useAuth';
+import client from '../api/axiosClient';
 
-// 1. Simulación de API para la Bitácora (Nivel Excelente) [cite: 720]
-const fetchTodosLosViajes = async (): Promise<any[]> => {
-  return new Promise((resolve) => setTimeout(() => resolve([
-    { _id: '1', titulo: 'Verano en Cancún', autorEmail: 'juan@viajes.com', fechaVisita: '2026-06-01' },
-    { _id: '2', titulo: 'Explorando Madrid', autorEmail: 'cristian@viajes.com', fechaVisita: '2026-05-20' },
-  ]), 1500)); 
+interface AdminViaje {
+  _id: string;
+  destination?: string;
+  description?: string;
+  date?: string;
+  createdAt?: string;
+  author?: { name?: string; email?: string };
+}
+
+const fetchTodosLosViajes = async (): Promise<AdminViaje[]> => {
+  const { data } = await client.get<AdminViaje[]>('/viajes');
+  return data;
 };
 
 export default function VistaAdmin() {
-  // 2. Extraemos el pasajero actual desde la bóveda de estado [cite: 717, 742]
-  const { usuario } = useAuth();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
 
-  // 3. RBAC: Escudo de Seguridad por Rol [cite: 602, 690, 751]
-  // Si el usuario no tiene la credencial de 'admin', lo expulsamos al inicio
- if ((usuario as any)?.rol !== 'admin') {
-    return <Navigate to="/" replace />;
-  }
-
-  // 4. Conexión de red con React Query para manejar la asincronía [cite: 744]
-  const { data: viajesGlobales, isLoading, error } = useQuery({
+  const { data: viajes = [], isLoading, error } = useQuery({
     queryKey: ['adminViajes'],
-    queryFn: fetchTodosLosViajes
+    queryFn: fetchTodosLosViajes,
+    enabled: user?.role === 'admin',
   });
 
-  // 5. El Árbol del DOM Virtual unificado (Glassmorphism) [cite: 226, 401]
+  const eliminarMutation = useMutation({
+    mutationFn: (id: string) => client.delete(`/viajes/${id}`),
+    onSuccess: () => {
+      toast.success('Bitácora eliminada del sistema.');
+      queryClient.invalidateQueries({ queryKey: ['adminViajes'] });
+    },
+    onError: () => toast.error('Error al eliminar la bitácora.'),
+  });
+
+  if (user?.role !== 'admin') return <Navigate to="/" replace />;
+
+  const handleEliminar = (id: string, destino: string) => {
+    if (!window.confirm(`¿Eliminar "${destino}"? Esta acción no se puede deshacer.`)) return;
+    eliminarMutation.mutate(id);
+  };
+
   return (
-    <div style={{ padding: '30px 20px', maxWidth: '1200px', margin: '0 auto' }}>
-      
-      {/* Tarjeta Contenedora Principal */}
-      <div style={{ 
-        background: 'var(--tarjeta-bg)', backdropFilter: 'blur(15px)', 
-        borderRadius: '24px', padding: '40px', boxShadow: 'var(--sombra)', 
-        border: '1px solid var(--border-color)', textAlign: 'center' 
-      }}>
-        
-        <h1 style={{ color: 'white', fontSize: '2.5rem', marginBottom: '10px', textShadow: '0 2px 5px rgba(0,0,0,0.5)' }}>
-          👑 Torre de Control (Admin) 🛡️
+    <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
+      {/* Header */}
+      <div style={{ marginBottom: '32px' }}>
+        <h1 style={{
+          fontFamily: 'Syne, sans-serif', fontWeight: 800,
+          fontSize: '2rem', color: '#f0f6ff', margin: 0,
+          display: 'flex', alignItems: 'center', gap: '12px',
+        }}>
+          👑 Panel de Control Administrativo
         </h1>
-        <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '1.2rem', marginBottom: '30px', fontWeight: '500' }}>
-          Área clasificada de la Bitácora de Viajes. Solo los administradores tienen autorización para moderar el sistema global.
+        <p style={{ color: '#64748b', margin: '6px 0 0', fontSize: '0.95rem' }}>
+          Vista global de moderación del sistema.
         </p>
+      </div>
 
-        {/* Manejo de Estados de Carga (Core Mínimo #8) [cite: 735, 744] */}
-        {isLoading && <p style={{ color: '#0ea5e9', fontSize: '1.2rem', fontWeight: 'bold' }}>Conectando radares globales... ⏳</p>}
-        {error && <p style={{ color: '#ef4444', fontSize: '1.2rem' }}>❌ Falla de comunicación con el satélite.</p>}
+      {/* Stats cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '32px' }}>
+        <div style={{
+          background: 'rgba(17,31,58,0.8)',
+          borderRadius: '16px',
+          padding: '28px 32px',
+          border: '1px solid rgba(255,255,255,0.08)',
+          borderLeft: '4px solid #06b6d4',
+        }}>
+          <div style={{ color: '#22d3ee', fontSize: '0.88rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
+            Total Usuarios
+          </div>
+          <div style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: '2.8rem', color: '#f0f6ff' }}>
+            —
+          </div>
+        </div>
+        <div style={{
+          background: 'rgba(17,31,58,0.8)',
+          borderRadius: '16px',
+          padding: '28px 32px',
+          border: '1px solid rgba(255,255,255,0.08)',
+          borderLeft: '4px solid #14b8a6',
+        }}>
+          <div style={{ color: '#2dd4bf', fontSize: '0.88rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
+            Bitácoras Globales
+          </div>
+          <div style={{ fontFamily: 'Syne, sans-serif', fontWeight: 800, fontSize: '2.8rem', color: '#f0f6ff' }}>
+            {isLoading ? '...' : viajes.length}
+          </div>
+        </div>
+      </div>
 
-        {/* Renderizado Dinámico de Datos [cite: 294] */}
-        {!isLoading && !error && viajesGlobales && (
-          <div style={{ display: 'grid', gap: '15px', gridTemplateColumns: '1fr', textAlign: 'left', marginTop: '30px' }}>
-            {viajesGlobales.map((viaje) => (
-              <div key={viaje._id} style={{ 
-                padding: '20px', background: 'rgba(255,255,255,0.05)', 
-                borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)' 
-              }}>
-                <h3 style={{ margin: '0 0 10px 0', color: '#10b981', fontSize: '1.5rem' }}>✈️ {viaje.titulo}</h3>
-                <p style={{ margin: '5px 0', color: 'var(--texto-secundario)' }}><strong>Pasajero:</strong> {viaje.autorEmail}</p>
-                <p style={{ margin: '5px 0', color: 'var(--texto-secundario)' }}><strong>Fecha de vuelo:</strong> {viaje.fechaVisita}</p>
-              </div>
-            ))}
+      {/* Tabla de moderación */}
+      <div style={{
+        background: 'rgba(11,20,38,0.8)',
+        borderRadius: '16px',
+        border: '1px solid rgba(255,255,255,0.08)',
+        overflow: 'hidden',
+      }}>
+        <div style={{ padding: '24px 28px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+          <h2 style={{
+            fontFamily: 'Syne, sans-serif', fontWeight: 700,
+            fontSize: '1.1rem', color: '#f0f6ff', margin: 0,
+          }}>
+            Moderación Reciente
+          </h2>
+        </div>
+
+        {isLoading && (
+          <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>
+            Cargando bitácoras globales...
           </div>
         )}
 
+        {error && (
+          <div style={{ padding: '40px', textAlign: 'center', color: '#f87171' }}>
+            ⚠️ Falla de comunicación con el servidor.
+          </div>
+        )}
+
+        {!isLoading && !error && viajes.length === 0 && (
+          <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>
+            No hay bitácoras registradas en el sistema.
+          </div>
+        )}
+
+        {!isLoading && !error && viajes.length > 0 && (
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
+                {['Título', 'Autor', 'Fecha', 'Acciones'].map((col) => (
+                  <th key={col} style={{
+                    padding: '14px 28px',
+                    textAlign: 'left',
+                    color: '#475569',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                  }}>
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {viajes.map((viaje, i) => (
+                <tr
+                  key={viaje._id}
+                  style={{
+                    borderBottom: i < viajes.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none',
+                    transition: 'background 0.15s',
+                  }}
+                >
+                  <td style={{ padding: '16px 28px', color: '#f0f6ff', fontWeight: 500, fontSize: '0.93rem' }}>
+                    {viaje.destination ?? 'Sin título'}
+                  </td>
+                  <td style={{ padding: '16px 28px', color: '#94a3b8', fontSize: '0.88rem' }}>
+                    {viaje.author?.email ?? viaje.author?.name ?? 'Desconocido'}
+                  </td>
+                  <td style={{ padding: '16px 28px', color: '#64748b', fontSize: '0.88rem' }}>
+                    {viaje.date
+                      ? new Date(viaje.date).toLocaleDateString('es-MX', { year: 'numeric', month: '2-digit', day: '2-digit' })
+                      : viaje.createdAt
+                        ? new Date(viaje.createdAt).toLocaleDateString('es-MX')
+                        : '—'
+                    }
+                  </td>
+                  <td style={{ padding: '16px 28px' }}>
+                    <button
+                      onClick={() => handleEliminar(viaje._id, viaje.destination ?? 'este viaje')}
+                      disabled={eliminarMutation.isPending}
+                      style={{
+                        padding: '7px 16px',
+                        background: 'rgba(239,68,68,0.15)',
+                        color: '#f87171',
+                        border: '1px solid rgba(239,68,68,0.3)',
+                        borderRadius: '8px',
+                        fontSize: '0.82rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        transition: 'all 0.15s',
+                      }}
+                    >
+                      Eliminar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </div>
   );
