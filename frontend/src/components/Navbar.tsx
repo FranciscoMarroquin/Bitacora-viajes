@@ -1,18 +1,15 @@
-
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-// Importamos el cerebro de la autenticación de Cristian [cite: 717]
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 export default function Navbar() {
-  // Extraemos el usuario actual y la función destructora de sesión (logout) [cite: 718, 742]
-  const { usuario, logout } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    logout(); // Destruye el JWT del localStorage [cite: 685]
+    logout();
     toast.info("✈️ Aterrizaje exitoso. ¡Hasta pronto!");
-    navigate('/login'); // Redirige al login de manera segura [cite: 398]
+    navigate('/login');
   };
 
   const btnStyle = {
@@ -33,10 +30,10 @@ export default function Navbar() {
       </Link>
 
       {/* Renderizado condicional: Solo mostrar controles si el usuario está logueado [cite: 291] */}
-      {usuario && (
+      {user && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           <span style={{ color: 'var(--texto-principal)', fontWeight: 500 }}>
-            Pasajero: <strong style={{color: '#0ea5e9'}}>{usuario.nombre || usuario.email}</strong>
+            Pasajero: <strong style={{color: '#0ea5e9'}}>{user.name || user.email}</strong>
           </span>
           
           <Link to="/viajes/nuevo" style={{ ...btnStyle, background: '#10b981', color: 'white', textDecoration: 'none' }}>
