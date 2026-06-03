@@ -8,6 +8,7 @@ import { AuthProvider } from './context/AuthContext';
 import LayoutPrincipal from './layouts/LayoutPrincipal';
 import RutaProtegida from './components/RutaProtegida';
 import Login from './components/Login';
+import Register from './pages/Register';
 import ListaViajes from './components/ListaViajes';
 import FormularioViaje from './components/FormularioViaje';
 import VistaAdmin from './components/VistaAdmin';
@@ -28,6 +29,7 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
 
           <Route
             path="/*"
