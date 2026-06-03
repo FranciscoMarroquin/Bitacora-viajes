@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 export default function RutaProtegida({ children }: { children: ReactNode }) {
-  const { usuario } = useAuth();
+  const { isAuthenticated } = useAuth();
 
-  if (!usuario) {
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
