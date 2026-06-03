@@ -33,3 +33,63 @@ export const crearViaje = async (req: Request, res: Response, next: NextFunction
     next(err); // Enviaremos los errores de Zod o Mongoose al manejador global
   }
 };
+
+// backend/src/controllers/viajeController.ts
+export const obtenerViajes = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    // Buscamos todos los viajes y extraemos los datos del viajero (autor) [cite: 739]
+    const viajes = await Viaje.find()
+      .populate('author', 'name email') // Solo traemos campos públicos para seguridad [cite: 613]
+      .sort({ createdAt: -1 }); // Ordenamos del más reciente al más antiguo [cite: 624]
+    
+    res.json(viajes);
+  } catch (err) {
+    next(err); // Enviamos cualquier fallo al manejador de errores global [cite: 513]
+  }
+};
+
+export const actualizarViaje = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const id = req.params.id;
+    const viaje = await Viaje.findById(id); // Asegúrate de que tu modelo se llame Viaje o Note
+    
+    if (!viaje) return res.status(404).json({ message: 'Viaje no encontrado' });
+
+    // 🛡️ RBAC: Verificamos que el usuario sea el autor o un administrador [cite: 727]
+    const user = (req as any).user;
+    if (!viaje.author.equals(user._id) && user.role !== 'admin') {
+      return res.status(403).json({ message: 'Acceso prohibido: No eres el dueño de esta bitácora' });
+    }
+
+    // Si Multer interceptó una nueva foto, actualizamos la ruta
+    if (req.file) {
+      req.body.image = `/uploads/${req.file.filename}`;
+    }
+
+    Object.assign(viaje, req.body);
+    await viaje.save();
+    res.json(viaje);
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const eliminarViaje = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const id = req.params.id;
+    const viaje = await Viaje.findById(id);
+    
+    if (!viaje) return res.status(404).json({ message: 'Viaje no encontrado' });
+
+    // 🛡️ RBAC: Verificamos propiedad antes de eliminar [cite: 727, 740]
+    const user = (req as any).user;
+    if (!viaje.author.equals(user._id) && user.role !== 'admin') {
+      return res.status(403).json({ message: 'Acceso prohibido: No puedes eliminar este viaje' });
+    }
+
+    await viaje.deleteOne();
+    res.status(204).send(); // 204 No Content es el estándar para un borrado exitoso [cite: 537]
+  } catch (err) {
+    next(err);
+  }
+};
