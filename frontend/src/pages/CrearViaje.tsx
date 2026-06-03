@@ -1,114 +1,81 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState, type ChangeEvent } from 'react';
+import React from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { z } from 'zod';
-import { travelService } from '../services/travelService';
+import { toast } from 'react-toastify';
+import client from '../api/axiosClient';
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1025;
-const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+interface FormData {
+  titulo: string;
+  destino: string;
+  fechaVuelo: string;
+  descripcion: string;
+}
 
-const createTravelSchema = z.object(
-    {
-        destination: z.string().min(1, 'el destino es obligatorio'),
-        date: z.string().min(1, 'La fecha es obligatoria'),
-        description: z.string().min(10, 'La descripción debe tener al menos 10 caracteres'),
-        image: 
-        z.instanceof(FileList)
-        .refine((files) => files.length === 1, 'La imagen es obligatoria')
-        .refine((files) => files[0]?.size <= MAX_IMAGE_SIZE, 'La imagen no debe superar 5MB')
-        .refine((files) => ACCEPTED_IMAGE_TYPES.includes(files[0]?.type),
-    'Solo se permiten imagenes JPG, PNG o WEBP'),
+export default function FormularioViaje() {
+  const { register, handleSubmit, formState: { isSubmitting, errors } } = useForm<FormData>();
+  const navigate = useNavigate();
+
+  const onSubmit = async (data: FormData) => {
+    try {
+      // Envía los datos al backend de Juan Francisco [cite: 735, 743]
+      await client.post('/viajes', data);
+      toast.success("🛫 ¡Nuevo destino registrado en tu Bitácora!");
+      navigate('/'); // Regresa al Dashboard
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "❌ Falla de comunicación con la base de datos.");
     }
-);
-
-type CreateTravelFormData = z.infer<typeof createTravelSchema>;
-
-export default function CrearViaje()
-{
-    const navigate = useNavigate();
-    const queryClient = useQueryClient();
-    const [previewUrl, setPreviewUrl] = useState('');
-
-    const
-    {
-        register,
-        handleSubmit,
-        formState: { errors },
-    } = useForm<CreateTravelFormData>(
-        {
-            resolver: zodResolver(createTravelSchema),
-        }
-    );
-
-    const mutation = useMutation(
-        {
-            mutationFn: travelService.create,
-            onSuccess: async () =>
-            {
-                await queryClient.invalidateQueries({ queryKey: ['viajes']});
-                navigate('/viajes');
-            },
-        }
-    );
-
-  const onImageChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-
-    if (!file) {
-      setPreviewUrl('');
-      return;
-    }
-
-    setPreviewUrl(URL.createObjectURL(file));
   };
 
-  const onSubmit = (data: CreateTravelFormData) => {
-    const formData = new FormData();
-
-    formData.append('destination', data.destination);
-    formData.append('date', data.date);
-    formData.append('description', data.description);
-    formData.append('image', data.image[0]);
-
-    mutation.mutate(formData);
+  const glassInput = {
+    width: '100%', padding: '15px', borderRadius: '10px', 
+    border: '1px solid var(--border-color)', fontSize: '1rem',
+    backgroundColor: 'var(--input-bg)', color: 'var(--texto-principal)',
+    outline: 'none', marginBottom: '20px', transition: 'all 0.3s ease'
   };
 
   return (
-    <main>
-      <h1>Registrar viaje</h1>
+    <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center' }}>
+      <div style={{ 
+        width: '100%', maxWidth: '600px', background: 'var(--tarjeta-bg)', 
+        backdropFilter: 'blur(20px)', borderRadius: '24px', padding: '40px', 
+        boxShadow: 'var(--sombra)', border: '1px solid var(--border-color)' 
+      }}>
+        
+        <h2 style={{ color: 'white', fontSize: '2rem', marginTop: 0, marginBottom: '10px' }}>Sellar Nuevo Pasaporte 🎒</h2>
+        <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: '30px' }}>Añade los detalles de tu nueva aventura.</p>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
-        <label htmlFor="destination">Destino</label>
-        <input id="destination" type="text" {...register('destination')} />
-        {errors.destination && <p>{errors.destination.message}</p>}
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          
+          <input type="text" {...register('titulo', { required: 'El título es obligatorio' })} placeholder="Título del recuerdo (ej. Verano en Cancún)" style={glassInput} />
+          {errors.titulo && <span style={{color: '#fca5a5', display: 'block', marginTop: '-15px', marginBottom: '15px'}}>{errors.titulo.message}</span>}
 
-        <label htmlFor="date">Fecha</label>
-        <input id="date" type="date" {...register('date')} />
-        {errors.date && <p>{errors.date.message}</p>}
+          <input type="text" {...register('destino', { required: 'El destino es obligatorio' })} placeholder="Destino / Coordenadas" style={glassInput} />
+          {errors.destino && <span style={{color: '#fca5a5', display: 'block', marginTop: '-15px', marginBottom: '15px'}}>{errors.destino.message}</span>}
 
-        <label htmlFor="description">Descripcion</label>
-        <textarea id="description" rows={5} {...register('description')} />
-        {errors.description && <p>{errors.description.message}</p>}
+          <input type="date" {...register('fechaVuelo', { required: 'La fecha es obligatoria' })} style={{...glassInput, color: 'var(--texto-principal)'}} />
+          {errors.fechaVuelo && <span style={{color: '#fca5a5', display: 'block', marginTop: '-15px', marginBottom: '15px'}}>{errors.fechaVuelo.message}</span>}
 
-        <label htmlFor="image">Imagen del viaje</label>
-        <input
-          id="image"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          {...register('image', { onChange: onImageChange })}
-        />
-        {errors.image && <p>{errors.image.message}</p>}
+          <textarea {...register('descripcion')} placeholder="Escribe los detalles de tu viaje..." rows={4} style={{...glassInput, resize: 'none'}} />
 
-        {previewUrl && <img src={previewUrl} alt="Vista previa del viaje" width="240" />}
+          {/* El botón de Multer / Arrastrar Fotos irá aquí después [cite: 745] */}
 
-        {mutation.isError && <p>No se pudo registrar el viaje. Intenta nuevamente.</p>}
+          <div style={{ display: 'flex', gap: '15px', marginTop: '10px' }}>
+            <button type="button" onClick={() => navigate('/')} style={{ 
+              flex: 1, padding: '15px', background: 'transparent', color: 'white', 
+              border: '1px solid var(--border-color)', borderRadius: '10px', cursor: 'pointer' 
+            }}>
+              Cancelar Vuelo
+            </button>
+            <button type="submit" disabled={isSubmitting} style={{ 
+              flex: 2, padding: '15px', background: '#0ea5e9', color: 'white', 
+              border: 'none', borderRadius: '10px', cursor: 'pointer', fontWeight: 'bold' 
+            }}>
+              {isSubmitting ? 'Guardando en los servidores...' : 'Guardar Aventura 🛫'}
+            </button>
+          </div>
 
-        <button type="submit" disabled={mutation.isPending}>
-          {mutation.isPending ? 'Guardando...' : 'Guardar viaje'}
-        </button>
-      </form>
-    </main>
+        </form>
+      </div>
+    </div>
   );
 }
