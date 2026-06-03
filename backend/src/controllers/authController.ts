@@ -45,12 +45,12 @@ export const login = async (req: Request, res: Response, next: NextFunction) => 
     const isMatch = await (user as any).comparePassword(password);
     if (!isMatch) return res.status(401).json({ message: 'Credenciales inválidas' });
 
-    // 3. Firmar el Pasaporte (JWT) de corta duración para Nivel Excelente
+    // 3. Firmar el Pasaporte (JWT) con duración configurable via JWT_EXPIRES_IN del .env
     const secret = process.env.JWT_SECRET || 'secreto_desarrollo_bitacora';
     const token = jwt.sign(
-      { id: user._id, role: user.role }, 
-      secret, 
-      { expiresIn: '15m' } 
+      { id: user._id, role: user.role },
+      secret,
+      { expiresIn: (process.env.JWT_EXPIRES_IN || '1d') as any }
     );
 
     // 4. El contrato exacto que Cristian pidió

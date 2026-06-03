@@ -36,7 +36,7 @@ export default function Navbar() {
             Pasajero: <strong style={{color: '#0ea5e9'}}>{user.name || user.email}</strong>
           </span>
           
-          <Link to="/viajes/nuevo" style={{ ...btnStyle, background: '#10b981', color: 'white', textDecoration: 'none' }}>
+          <Link to="/nuevo" style={{ ...btnStyle, background: '#10b981', color: 'white', textDecoration: 'none' }}>
             + Nuevo Destino
           </Link>
 
