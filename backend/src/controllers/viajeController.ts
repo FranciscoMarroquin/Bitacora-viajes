@@ -14,20 +14,22 @@ export const crearViaje = async (req: Request, res: Response, next: NextFunction
     const payload = viajeSchema.parse(req.body);
 
     // 2. Obtener identidad del viajero (desde el token JWT)
-    const autor = (req as any).user._id || (req as any).user.id;
+    // 🚨 CORRECCIÓN: Usamos 'author' para coincidir con el Modelo
+    const author = (req as any).user._id || (req as any).user.id;
 
     // 3. Capturar la foto procesada por Multer
-    const imageUrl = req.file ? `/uploads/${req.file.filename}` : undefined;
+    // 🚨 CORRECCIÓN: Usamos 'image' para coincidir con el Modelo
+    const image = req.file ? `/uploads/${req.file.filename}` : undefined;
 
-    // 4. Guardar en MongoDB
+    // 4. Guardar en MongoDB Atlas
     const nuevoViaje = await Viaje.create({
       ...payload,
-      imageUrl,
-      autor
+      image,  // Antes tenías imageUrl
+      author  // Antes tenías autor
     });
 
     res.status(201).json(nuevoViaje);
   } catch (err) {
-    next(err);
+    next(err); // Enviaremos los errores de Zod o Mongoose al manejador global
   }
 };
