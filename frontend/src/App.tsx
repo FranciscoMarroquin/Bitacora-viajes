@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { AuthProvider } from './context/AuthContext';
 
 import LayoutPrincipal from './layouts/LayoutPrincipal';
@@ -28,6 +30,7 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <ToastContainer position="top-right" autoClose={4000} />
       <AuthProvider>
         {/* 2. ELIMINAMOS EL ENVOLTORIO <BrowserRouter>, DEJAMOS SOLO <Routes> [cite: 396] */}
         <Routes>
