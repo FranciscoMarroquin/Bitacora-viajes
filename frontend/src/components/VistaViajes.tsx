@@ -97,7 +97,7 @@ export default function ListaViajes() {
             <TarjetaViaje 
               key={viaje._id} 
               viaje={viaje} 
-              onDelete={eliminarViaje} // Inyectamos la función CRUD a tu tarjeta [cite: 263]
+              onEliminar={eliminarViaje} // Inyectamos la función CRUD a tu tarjeta [cite: 263]
             />
           ))}
         </div>

@@ -17,7 +17,7 @@ export default function VistaAdmin() {
 
   // 3. RBAC: Escudo de Seguridad por Rol [cite: 602, 690, 751]
   // Si el usuario no tiene la credencial de 'admin', lo expulsamos al inicio
- if (user?.rol !== 'admin') {
+ if ((user as any)?.rol !== 'admin') {
     return <Navigate to="/" replace />;
   }
 
