@@ -57,7 +57,7 @@ export default function FormularioViaje() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const { register, handleSubmit, formState: { isSubmitting, errors }, setValue, watch } = useForm<FormValues>({
+  const { register, handleSubmit, formState: { isSubmitting, errors }, setValue } = useForm<FormValues>({
     resolver: zodResolver(schema),
   });
 

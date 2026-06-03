@@ -8,7 +8,6 @@ import TarjetaViaje, { type Viaje } from './TarjetaViaje';
 function TarjetaSkeleton() {
   return (
     <div style={{
-      background: 'rgba(17,31,58,0.6)',
       borderRadius: '16px',
       height: '340px',
       border: '1px solid rgba(255,255,255,0.07)',
