@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 // Importamos el motor de caché de tu equipo [cite: 744]
 import { useQuery } from '@tanstack/react-query';
 import clienteAxios from '../api/axiosClient';

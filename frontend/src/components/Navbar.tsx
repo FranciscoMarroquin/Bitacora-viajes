@@ -36,7 +36,7 @@ export default function Navbar() {
       {user && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           <span style={{ color: 'var(--texto-principal)', fontWeight: 500 }}>
-            Pasajero: <strong style={{color: '#0ea5e9'}}>{usuario.nombre || usuario.email}</strong>
+            Pasajero: <strong style={{color: '#0ea5e9'}}>{user.name || user.email}</strong>
           </span>
           
           <Link to="/viajes/nuevo" style={{ ...btnStyle, background: '#10b981', color: 'white', textDecoration: 'none' }}>
