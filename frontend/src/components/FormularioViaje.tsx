@@ -1,126 +1,197 @@
-import React from 'react';
-import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-// Importamos tu cliente Axios configurado con interceptores [cite: 680, 715]
-import clienteAxios from '../api/axiosClient';
-import { toast } from 'react-toastify';
-// Importamos la herramienta de caché para sincronizar con la lista [cite: 744, 745]
 import { useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { z } from 'zod';
+import client from '../api/axiosClient';
 
-// 1. VALIDACIÓN ESTRICTA ZOD (Elemento Nivel Excelente) [cite: 741]
-const viajeSchema = z.object({
-  titulo: z.string().min(1, "✈️ El título es obligatorio"),
-  descripcion: z.string().min(10, "📝 Describe un poco más tu experiencia (mín. 10 caracteres)"),
-  ubicacion: z.string().min(1, "📍 La ubicación es obligatoria"),
-  fechaVisita: z.string().min(1, "📅 Selecciona una fecha de vuelo")
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+const createTravelSchema = z.object({
+  destination: z
+    .string()
+    .trim()
+    .min(2, 'El destino debe tener al menos 2 caracteres')
+    .max(80, 'El destino no debe superar 80 caracteres'),
+  date: z.string().min(1, 'La fecha es obligatoria'),
+  description: z
+    .string()
+    .trim()
+    .min(10, 'La descripción debe tener al menos 10 caracteres')
+    .max(500, 'La descripción no debe superar 500 caracteres'),
+  image: z
+    .custom<FileList>(
+      (files) => files instanceof FileList && files.length > 0,
+      'La imagen es obligatoria'
+    )
+    .refine(
+      (files) => files[0]?.size <= MAX_IMAGE_SIZE,
+      'La imagen no debe superar 5MB'
+    )
+    .refine(
+      (files) => ACCEPTED_IMAGE_TYPES.includes(files[0]?.type),
+      'Solo se permiten imágenes JPG, PNG o WebP'
+    ),
 });
 
-type ViajeFormData = z.infer<typeof viajeSchema>;
+type TravelFormValues = z.infer<typeof createTravelSchema>;
+
+const getErrorMessage = (error: unknown) => {
+  if (error instanceof Error) return error.message;
+  return 'Falla de comunicación con la base de datos.';
+};
 
 export default function FormularioViaje() {
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<ViajeFormData>({
-    resolver: zodResolver(viajeSchema)
+  const {
+    register,
+    handleSubmit,
+    formState: { isSubmitting, errors },
+  } = useForm<TravelFormValues>({
+    resolver: zodResolver(createTravelSchema),
   });
-  
+
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  // 2. MOTOR CRUD CON ACTUALIZACIÓN DE CACHÉ [cite: 725, 745]
-  const onSubmit = async (data: ViajeFormData) => {
+  const onSubmit = async (data: TravelFormValues) => {
     try {
-      await clienteAxios.post('/viajes', data);
-      toast.success("🗺️ ¡Aventura guardada con éxito en tu Bitácora!");
-      reset();
-      // ¡Magia! Le decimos a React Query que vuelva a buscar los viajes [cite: 745]
-      queryClient.invalidateQueries({ queryKey: ['misViajes'] }); 
-    } catch (error: any) {
-      toast.error("❌ Error al guardar la aventura: " + (error.response?.data?.message || error.message));
+      const image = data.image.item(0);
+
+      if (!image) {
+        toast.error('Selecciona una imagen para tu viaje.');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('destination', data.destination);
+      formData.append('date', data.date);
+      formData.append('description', data.description);
+      formData.append('image', image);
+
+      await client.post('/viajes', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      toast.success('Nuevo destino registrado en tu Bitácora.');
+      await queryClient.invalidateQueries({ queryKey: ['misViajes'] });
+      navigate('/');
+    } catch (error) {
+      toast.error(getErrorMessage(error));
     }
   };
 
+  const glassInput = {
+    width: '100%',
+    padding: '15px',
+    borderRadius: '10px',
+    border: '1px solid var(--border-color)',
+    fontSize: '1rem',
+    backgroundColor: 'var(--input-bg)',
+    color: 'var(--texto-principal)',
+    outline: 'none',
+    marginBottom: '20px',
+    transition: 'all 0.3s ease',
+  };
+
+  const errorStyle = {
+    color: '#fca5a5',
+    display: 'block',
+    marginTop: '-15px',
+    marginBottom: '15px',
+  };
+
   return (
-    <div style={{ 
-      padding: '35px', 
-      width: '100%', 
-      boxSizing: 'border-box', 
-      backgroundColor: '#ffffff', 
-      borderRadius: '16px', 
-      boxShadow: '0 10px 25px rgba(0,0,0,0.05)', 
-      border: '1px solid #f1f5f9'
-    }}>
-      {/* Título en azul marino profundo (#0f172a) [cite: 425, 773] */}
-      <h2 style={{ 
-        color: '#0f172a', 
-        borderBottom: '3px solid #0ea5e9', 
-        paddingBottom: '12px',
-        marginTop: '0',
-        fontSize: '1.8rem',
-        textAlign: 'center'
-      }}>
-        ✈️ Registrar Nuevo Destino
-      </h2>
+    <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center' }}>
+      <div
+        style={{
+          width: '100%',
+          maxWidth: '600px',
+          background: 'var(--tarjeta-bg)',
+          backdropFilter: 'blur(20px)',
+          borderRadius: '24px',
+          padding: '40px',
+          boxShadow: 'var(--sombra)',
+          border: '1px solid var(--border-color)',
+        }}
+      >
+        <h2 style={{ color: 'white', fontSize: '2rem', marginTop: 0, marginBottom: '10px' }}>
+          Sellar Nuevo Pasaporte
+        </h2>
+        <p style={{ color: 'rgba(255,255,255,0.7)', marginBottom: '30px' }}>
+          Añade los detalles de tu nueva aventura.
+        </p>
 
-      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginTop: '25px' }}>
-        
-        <div>
-          <input 
-            {...register('titulo')} 
-            placeholder="Título del viaje (ej. Aventura en Cancún)" 
-            style={{ width: '100%', boxSizing: 'border-box', padding: '14px', borderRadius: '8px', border: errors.titulo ? '1px solid #ef4444' : '1px solid #cbd5e1', fontSize: '1rem', backgroundColor: '#f8fafc', color: '#0f172a' }} 
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <input
+            type="text"
+            {...register('destination')}
+            placeholder="Destino (ej. Lerdo, Durango)"
+            style={glassInput}
           />
-          {errors.titulo && <span style={{ color: '#ef4444', fontSize: '0.85rem' }}>{errors.titulo.message}</span>}
-        </div>
+          {errors.destination && <span style={errorStyle}>{errors.destination.message}</span>}
 
-        <div>
-          <textarea 
-            {...register('descripcion')} 
-            placeholder="Describe tu experiencia (mínimo 10 caracteres)..." 
-            rows={4} 
-            style={{ width: '100%', boxSizing: 'border-box', padding: '14px', borderRadius: '8px', border: errors.descripcion ? '1px solid #ef4444' : '1px solid #cbd5e1', fontSize: '1rem', backgroundColor: '#f8fafc', resize: 'vertical', color: '#0f172a' }} 
+          <input
+            type="date"
+            {...register('date')}
+            style={{ ...glassInput, color: 'var(--texto-principal)' }}
           />
-          {errors.descripcion && <span style={{ color: '#ef4444', fontSize: '0.85rem' }}>{errors.descripcion.message}</span>}
-        </div>
+          {errors.date && <span style={errorStyle}>{errors.date.message}</span>}
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-          <div>
-            <input 
-              {...register('ubicacion')} 
-              placeholder="Ubicación (ej. Quintana Roo)" 
-              style={{ width: '100%', boxSizing: 'border-box', padding: '14px', borderRadius: '8px', border: errors.ubicacion ? '1px solid #ef4444' : '1px solid #cbd5e1', fontSize: '1rem', backgroundColor: '#f8fafc', color: '#0f172a' }} 
-            />
-            {errors.ubicacion && <span style={{ color: '#ef4444', fontSize: '0.85rem' }}>{errors.ubicacion.message}</span>}
-          </div>
-          <div>
-            <input 
-              type="date" 
-              {...register('fechaVisita')} 
-              style={{ width: '100%', boxSizing: 'border-box', padding: '14px', borderRadius: '8px', border: errors.fechaVisita ? '1px solid #ef4444' : '1px solid #cbd5e1', fontSize: '1rem', backgroundColor: '#f8fafc', color: '#0f172a' }} 
-            />
-            {errors.fechaVisita && <span style={{ color: '#ef4444', fontSize: '0.85rem' }}>{errors.fechaVisita.message}</span>}
-          </div>
-        </div>
+          <textarea
+            {...register('description')}
+            placeholder="Escribe los detalles de tu viaje..."
+            rows={4}
+            style={{ ...glassInput, resize: 'none' }}
+          />
+          {errors.description && <span style={errorStyle}>{errors.description.message}</span>}
 
-        <button 
-          type="submit" 
-          disabled={isSubmitting}
-          style={{ 
-            padding: '16px', 
-            marginTop: '10px',
-            backgroundColor: isSubmitting ? '#94a3b8' : '#0ea5e9', 
-            color: '#ffffff', 
-            border: 'none', 
-            borderRadius: '8px', 
-            cursor: isSubmitting ? 'not-allowed' : 'pointer', 
-            fontWeight: '800',
-            fontSize: '1.1rem',
-            textTransform: 'uppercase',
-            letterSpacing: '1px',
-            transition: 'all 0.3s ease',
-            boxShadow: '0 4px 6px rgba(14, 165, 233, 0.2)'
-          }}>
-          {isSubmitting ? '⏳ Guardando destino...' : '🗺️ Guardar Aventura'}
-        </button>
-      </form>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            {...register('image')}
+            style={{ ...glassInput, color: 'var(--texto-principal)' }}
+          />
+          {errors.image && <span style={errorStyle}>{errors.image.message}</span>}
+
+          <div style={{ display: 'flex', gap: '15px', marginTop: '10px' }}>
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              style={{
+                flex: 1,
+                padding: '15px',
+                background: 'transparent',
+                color: 'white',
+                border: '1px solid var(--border-color)',
+                borderRadius: '10px',
+                cursor: 'pointer',
+              }}
+            >
+              Cancelar Vuelo
+            </button>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              style={{
+                flex: 2,
+                padding: '15px',
+                background: '#0ea5e9',
+                color: 'white',
+                border: 'none',
+                borderRadius: '10px',
+                cursor: 'pointer',
+                fontWeight: 'bold',
+              }}
+            >
+              {isSubmitting ? 'Guardando en los servidores...' : 'Guardar Aventura'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

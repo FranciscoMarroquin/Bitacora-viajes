@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -7,7 +7,7 @@ import { toast } from 'react-toastify';
 
 // Conexión estricta a la arquitectura de producción [cite: 715, 742]
 import client from '../api/axiosClient';
-import { useAuth } from '../context/AuthContext'; // Verifica que la ruta coincida con tu estructura
+import { useAuth } from '../context/useAuth'; // Verifica que la ruta coincida con tu estructura
 
 // Validación Zod requerida para Nivel Excelente [cite: 741]
 const authSchema = z.object({
@@ -17,6 +17,16 @@ const authSchema = z.object({
 });
 
 type AuthFormData = z.infer<typeof authSchema>;
+
+const getApiMessage = (error: unknown) => {
+  if (typeof error === 'object' && error && 'response' in error) {
+    const response = (error as { response?: { data?: { message?: string } } }).response;
+    return response?.data?.message;
+  }
+
+  if (error instanceof Error) return error.message;
+  return undefined;
+};
 
 export default function Login() {
   const [isLogin, setIsLogin] = useState(true);
@@ -42,8 +52,8 @@ export default function Login() {
         setIsLogin(true);
         reset();
       }
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "Error de comunicación con el servidor.");
+    } catch (error) {
+      toast.error(getApiMessage(error) || "Error de comunicación con el servidor.");
     }
   };
 

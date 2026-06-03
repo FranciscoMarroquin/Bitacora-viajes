@@ -1,18 +1,17 @@
-import React from 'react';
 // FUSIÓN: Usamos la bóveda de estado de tu compañero para el Nivel Excelente [cite: 744]
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import clienteAxios from '../api/axiosClient';
 
 // Importamos TU componente de tarjeta exacto [cite: 235]
-import TarjetaViaje from '../components/TarjetaViaje';
+import TarjetaViaje, { type Viaje } from '../components/TarjetaViaje';
 
 export default function ListaViajes() {
   // 1. Extraemos los estados fundamentales desde React Query en lugar de useState [cite: 721, 744]
-  const { data: viajes, isLoading: cargando, error, refetch } = useQuery({
+  const { data: viajes = [], isLoading: cargando, error, refetch } = useQuery<Viaje[]>({
     queryKey: ['misViajes'],
     queryFn: async () => {
-      const respuesta = await clienteAxios.get('/viajes');
+      const respuesta = await clienteAxios.get<Viaje[]>('/viajes');
       return respuesta.data;
     }
   });
@@ -93,7 +92,7 @@ export default function ListaViajes() {
       {/* Estado 4: Éxito absoluto (Mapeo de tu TarjetaViaje) [cite: 294] */}
       {!cargando && !error && viajes?.length > 0 && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '30px' }}>
-          {viajes.map((viaje: any) => (
+          {viajes.map((viaje) => (
             <TarjetaViaje 
               key={viaje._id} 
               viaje={viaje} 

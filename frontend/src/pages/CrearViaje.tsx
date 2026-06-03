@@ -1,4 +1,3 @@
-import React from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -11,6 +10,16 @@ interface FormData {
   descripcion: string;
 }
 
+const getApiMessage = (error: unknown) => {
+  if (typeof error === 'object' && error && 'response' in error) {
+    const response = (error as { response?: { data?: { message?: string } } }).response;
+    return response?.data?.message;
+  }
+
+  if (error instanceof Error) return error.message;
+  return undefined;
+};
+
 export default function FormularioViaje() {
   const { register, handleSubmit, formState: { isSubmitting, errors } } = useForm<FormData>();
   const navigate = useNavigate();
@@ -21,8 +30,8 @@ export default function FormularioViaje() {
       await client.post('/viajes', data);
       toast.success("🛫 ¡Nuevo destino registrado en tu Bitácora!");
       navigate('/'); // Regresa al Dashboard
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "❌ Falla de comunicación con la base de datos.");
+    } catch (error) {
+      toast.error(getApiMessage(error) || "❌ Falla de comunicación con la base de datos.");
     }
   };
 

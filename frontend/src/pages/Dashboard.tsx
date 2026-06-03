@@ -1,18 +1,27 @@
-import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import client from '../api/axiosClient';
 
 // Importamos TU componente de diseño [cite: 235]
-import TarjetaViaje from '../components/TarjetaViaje';
+import TarjetaViaje, { type Viaje } from '../components/TarjetaViaje';
+
+const getApiMessage = (error: unknown) => {
+  if (typeof error === 'object' && error && 'response' in error) {
+    const response = (error as { response?: { data?: { message?: string } } }).response;
+    return response?.data?.message;
+  }
+
+  if (error instanceof Error) return error.message;
+  return undefined;
+};
 
 export default function VistaViajes() {
   // Motor de estado y red (Core Mínimo #8) [cite: 735, 744]
-  const { data: viajes, isLoading, error, refetch } = useQuery({
+  const { data: viajes, isLoading, error, refetch } = useQuery<Viaje[]>({
     queryKey: ['misViajes'],
     queryFn: async () => {
-      const respuesta = await client.get('/viajes'); 
+      const respuesta = await client.get<Viaje[]>('/viajes'); 
       return respuesta.data;
     }
   });
@@ -24,8 +33,8 @@ export default function VistaViajes() {
         await client.delete(`/viajes/${id}`);
         toast.success('Recuerdo eliminado de los radares.');
         refetch(); // Recarga la lista automáticamente
-      } catch (err: any) {
-        toast.error('Error al eliminar la bitácora.');
+      } catch (error) {
+        toast.error(getApiMessage(error) || 'Error al eliminar la bitácora.');
       }
     }
   };
@@ -61,7 +70,7 @@ export default function VistaViajes() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '25px' }}>
         {/* Renderizado Dinámico de TU diseño [cite: 294] */}
-        {viajes?.map((viaje: any) => (
+        {viajes?.map((viaje) => (
           <TarjetaViaje 
             key={viaje._id} 
             // Mapeamos los datos del backend a tu interfaz estricta

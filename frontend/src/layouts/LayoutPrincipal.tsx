@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 // FUSIÓN DE SEGURIDAD: Conectamos tu UI con la bóveda de estado global [cite: 684, 742]
-import { useAuth } from '../context/AuthContext'; // Ajusta la ruta según tu estructura real
+import { useAuth } from '../context/useAuth'; // Ajusta la ruta según tu estructura real
 
-export default function LayoutPrincipal({ children }: { children: React.ReactNode }) {
+export default function LayoutPrincipal({ children }: { children: ReactNode }) {
   const [modoOscuro, setModoOscuro] = useState(false);
   
   // Extraemos los datos reales del usuario y el motor de salida [cite: 742]
@@ -34,7 +34,7 @@ export default function LayoutPrincipal({ children }: { children: React.ReactNod
   };
 
   // Cálculos dinámicos para la UI en base a la sesión
-  const nombreMostrar = user?.nombre || user?.name || "Explorador";
+  const nombreMostrar = user?.name || "Explorador";
   const inicial = nombreMostrar.charAt(0).toUpperCase();
 
   return (
