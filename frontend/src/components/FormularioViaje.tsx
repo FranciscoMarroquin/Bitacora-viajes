@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
+import type { CSSProperties } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -7,7 +8,6 @@ import { z } from 'zod';
 import client from '../api/axiosClient';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-
 const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const createTravelSchema = z.object({
@@ -83,7 +83,7 @@ export default function FormularioViaje() {
     }
   };
 
-  const glassInput = {
+  const glassInput: CSSProperties = {
     width: '100%',
     padding: '15px',
     borderRadius: '10px',
@@ -96,7 +96,7 @@ export default function FormularioViaje() {
     transition: 'all 0.3s ease',
   };
 
-  const errorStyle = {
+  const errorStyle: CSSProperties = {
     color: '#fca5a5',
     display: 'block',
     marginTop: '-15px',
@@ -183,7 +183,7 @@ export default function FormularioViaje() {
                 color: 'white',
                 border: 'none',
                 borderRadius: '10px',
-                cursor: 'pointer',
+                cursor: isSubmitting ? 'not-allowed' : 'pointer',
                 fontWeight: 'bold',
               }}
             >

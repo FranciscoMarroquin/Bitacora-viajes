@@ -1,17 +1,15 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-// Importamos el cerebro de la autenticación de Cristian [cite: 717]
 import { useAuth } from '../context/useAuth';
 
 export default function Navbar() {
-  // Extraemos el usuario actual y la función destructora de sesión (logout) [cite: 718, 742]
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    logout(); // Destruye el JWT del localStorage [cite: 685]
+    logout();
     toast.info("✈️ Aterrizaje exitoso. ¡Hasta pronto!");
-    navigate('/login'); // Redirige al login de manera segura [cite: 398]
+    navigate('/login');
   };
 
   const btnStyle = {

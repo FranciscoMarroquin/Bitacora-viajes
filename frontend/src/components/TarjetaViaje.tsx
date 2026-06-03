@@ -23,7 +23,8 @@ export interface Viaje {
 
 interface ViajeProps {
   viaje: Viaje;
-  onDelete: (id: string) => Promise<void> | void;
+  onDelete?: (id: string) => Promise<void> | void;
+  onEliminar?: (id: string) => Promise<void> | void;
 }
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:5001/api';
@@ -47,7 +48,7 @@ const getErrorMessage = (error: unknown) => {
   return 'Error desconocido';
 };
 
-export default function TarjetaViaje({ viaje, onDelete }: ViajeProps) {
+export default function TarjetaViaje({ viaje, onDelete, onEliminar }: ViajeProps) {
   const [eliminando, setEliminando] = useState(false);
 
   const titulo = viaje.titulo ?? viaje.title ?? viaje.destination ?? viaje.destino ?? 'Viaje sin titulo';
@@ -58,12 +59,15 @@ export default function TarjetaViaje({ viaje, onDelete }: ViajeProps) {
   const imagenUrl = getImageUrl(rawImage);
 
   const handleDelete = async () => {
+    const deleteHandler = onDelete ?? onEliminar;
+    if (!deleteHandler) return;
+
     const confirmar = window.confirm(`¿Estás seguro de eliminar "${titulo}" de tu bitácora?`);
     if (!confirmar) return;
 
     setEliminando(true);
     try {
-      await onDelete(viaje._id);
+      await deleteHandler(viaje._id);
       toast.success('Destino eliminado de tu bitácora.');
     } catch (error) {
       toast.error(`No se pudo eliminar: ${getErrorMessage(error)}`);
@@ -110,7 +114,8 @@ export default function TarjetaViaje({ viaje, onDelete }: ViajeProps) {
               fontSize: '0.8rem',
               fontWeight: 'bold',
               transition: 'background-color 0.2s ease'
-            }}>
+            }}
+          >
             {eliminando ? 'Borrando...' : 'Eliminar'}
           </button>
         </div>

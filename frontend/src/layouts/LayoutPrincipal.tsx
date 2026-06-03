@@ -10,7 +10,7 @@ export default function LayoutPrincipal({ children }: { children: ReactNode }) {
   const [modoOscuro, setModoOscuro] = useState(false);
   
   // Extraemos los datos reales del usuario y el motor de salida [cite: 742]
-  const { user, logout } = useAuth(); 
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   // Imágenes de fondo dinámicas
