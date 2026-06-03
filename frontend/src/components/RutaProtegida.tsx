@@ -1,13 +1,13 @@
-
+import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
-import { ReactNode } from 'react';
+import { useAuth } from '../context/AuthContext';
+
 export default function RutaProtegida({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
-  
-  // Si no hay sesión, lo pateamos a la pantalla de login inmediatamente [cite: 686, 742]
-  if (!user) {
+  const { usuario } = useAuth();
+
+  if (!usuario) {
     return <Navigate to="/login" replace />;
   }
-  
-  return children;
+
+  return <>{children}</>;
 }
