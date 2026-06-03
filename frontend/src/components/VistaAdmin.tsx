@@ -1,19 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
+import client from '../api/axiosClient';
 
 interface AdminViaje {
   _id: string;
-  titulo: string;
-  autorEmail: string;
-  fechaVisita: string;
+  destination?: string;
+  description?: string;
+  date?: string;
+  createdAt?: string;
+  author?: { name?: string; email?: string };
 }
 
 const fetchTodosLosViajes = async (): Promise<AdminViaje[]> => {
-  return new Promise((resolve) => setTimeout(() => resolve([
-    { _id: '1', titulo: 'Verano en Cancun', autorEmail: 'juan@viajes.com', fechaVisita: '2026-06-01' },
-    { _id: '2', titulo: 'Explorando Madrid', autorEmail: 'cristian@viajes.com', fechaVisita: '2026-05-20' },
-  ]), 1500));
+  const { data } = await client.get<AdminViaje[]>('/viajes');
+  return data;
 };
 
 export default function VistaAdmin() {
@@ -48,14 +49,18 @@ export default function VistaAdmin() {
 
         {!isLoading && !error && viajesGlobales && (
           <div style={{ display: 'grid', gap: '15px', gridTemplateColumns: '1fr', textAlign: 'left', marginTop: '30px' }}>
+            {viajesGlobales.length === 0 && (
+              <p style={{ color: 'rgba(255,255,255,0.6)', textAlign: 'center' }}>No hay viajes registrados en el sistema.</p>
+            )}
             {viajesGlobales.map((viaje) => (
               <div key={viaje._id} style={{
                 padding: '20px', background: 'rgba(255,255,255,0.05)',
                 borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)'
               }}>
-                <h3 style={{ margin: '0 0 10px 0', color: '#10b981', fontSize: '1.5rem' }}>✈️ {viaje.titulo}</h3>
-                <p style={{ margin: '5px 0', color: 'var(--texto-secundario)' }}><strong>Pasajero:</strong> {viaje.autorEmail}</p>
-                <p style={{ margin: '5px 0', color: 'var(--texto-secundario)' }}><strong>Fecha de vuelo:</strong> {viaje.fechaVisita}</p>
+                <h3 style={{ margin: '0 0 10px 0', color: '#10b981', fontSize: '1.5rem' }}>✈️ {viaje.destination ?? 'Sin destino'}</h3>
+                <p style={{ margin: '5px 0', color: 'var(--texto-secundario)' }}><strong>Pasajero:</strong> {viaje.author?.name ?? viaje.author?.email ?? 'Desconocido'}</p>
+                <p style={{ margin: '5px 0', color: 'var(--texto-secundario)' }}><strong>Descripción:</strong> {viaje.description ?? '—'}</p>
+                <p style={{ margin: '5px 0', color: 'var(--texto-secundario)' }}><strong>Fecha:</strong> {viaje.date ? new Date(viaje.date).toLocaleDateString() : '—'}</p>
               </div>
             ))}
           </div>

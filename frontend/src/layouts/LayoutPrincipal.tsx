@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { toast } from 'react-toastify';
 
 // FUSIÓN DE SEGURIDAD: Conectamos tu UI con la bóveda de estado global [cite: 684, 742]
 import { useAuth } from '../context/useAuth'; // Ajusta la ruta según tu estructura real
@@ -124,7 +123,6 @@ export default function LayoutPrincipal({ children }: { children: ReactNode }) {
           </main>
         </div>
         
-        <ToastContainer position="bottom-right" autoClose={3000} theme={modoOscuro ? 'dark' : 'colored'} />
       </div>
     </>
   );
