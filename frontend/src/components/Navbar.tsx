@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
   // Extraemos el usuario actual y la función destructora de sesión (logout) [cite: 718, 742]
-  const { user, logout } = useAuth();
+  const { usuario, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {

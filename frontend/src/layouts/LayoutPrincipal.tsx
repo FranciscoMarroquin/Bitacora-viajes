@@ -10,7 +10,7 @@ export default function LayoutPrincipal({ children }: { children: React.ReactNod
   const [modoOscuro, setModoOscuro] = useState(false);
   
   // Extraemos los datos reales del usuario y el motor de salida [cite: 742]
-  const { user, logout } = useAuth(); 
+  const { usuario, logout } = useAuth(); 
   const navigate = useNavigate();
 
   // Imágenes de fondo dinámicas
@@ -34,7 +34,7 @@ export default function LayoutPrincipal({ children }: { children: React.ReactNod
   };
 
   // Cálculos dinámicos para la UI en base a la sesión
-  const nombreMostrar = user?.name || user?.name || "Explorador";
+  const nombreMostrar = usuario?.nombre || usuario?.nombre || "Explorador";
   const inicial = nombreMostrar.charAt(0).toUpperCase();
 
   return (

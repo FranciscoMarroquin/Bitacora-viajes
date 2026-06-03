@@ -13,11 +13,11 @@ const fetchTodosLosViajes = async (): Promise<any[]> => {
 
 export default function VistaAdmin() {
   // 2. Extraemos el pasajero actual desde la bóveda de estado [cite: 717, 742]
-  const { user } = useAuth();
+  const { usuario } = useAuth();
 
   // 3. RBAC: Escudo de Seguridad por Rol [cite: 602, 690, 751]
   // Si el usuario no tiene la credencial de 'admin', lo expulsamos al inicio
- if ((user as any)?.rol !== 'admin') {
+ if ((usuario as any)?.rol !== 'admin') {
     return <Navigate to="/" replace />;
   }
 
