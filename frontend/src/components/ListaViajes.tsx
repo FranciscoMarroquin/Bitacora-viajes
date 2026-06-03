@@ -88,7 +88,7 @@ export default function ListaViajes({ terminoBusqueda = '' }: { terminoBusqueda?
             <TarjetaViaje 
               key={viaje._id} 
               viaje={viaje} 
-              onDelete={manejarEliminacion} 
+              onEliminar={manejarEliminacion} 
             />
           ))}
         </div>

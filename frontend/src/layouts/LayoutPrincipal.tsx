@@ -34,7 +34,7 @@ export default function LayoutPrincipal({ children }: { children: React.ReactNod
   };
 
   // Cálculos dinámicos para la UI en base a la sesión
-  const nombreMostrar = user?.nombre || user?.name || "Explorador";
+  const nombreMostrar = user?.name || user?.name || "Explorador";
   const inicial = nombreMostrar.charAt(0).toUpperCase();
 
   return (

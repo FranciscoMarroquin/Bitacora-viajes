@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import type { LoginResponse, User } from '../types/auth.types';
-import { AuthContext } from './auth-context';
+import { AuthContext } from './AuthContext';
 
 const getSavedUser = (): User | null => {
   const savedUser = localStorage.getItem('user');
