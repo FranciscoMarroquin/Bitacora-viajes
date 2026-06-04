@@ -13,6 +13,7 @@ import Register from './pages/Register';
 import ListaViajes from './components/ListaViajes';
 import FormularioViaje from './components/FormularioViaje';
 import EditarViaje from './components/EditarViaje';
+import DetalleViaje from './components/DetalleViaje';
 import VistaAdmin from './components/VistaAdmin';
 
 const queryClient = new QueryClient();
@@ -143,6 +144,9 @@ export default function App() {
 
                     {/* ── Admin ── */}
                     <Route path="/admin" element={<VistaAdmin />} />
+
+                    {/* ── Detalle de viaje ── */}
+                    <Route path="/viaje/:id" element={<DetalleViaje />} />
 
                     {/* ── Editar viaje ── */}
                     <Route path="/editar/:id" element={<EditarViaje />} />

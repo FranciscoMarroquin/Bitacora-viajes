@@ -96,8 +96,11 @@ export default function TarjetaViaje({ viaje, onDelete, onEliminar }: ViajeProps
         transform: hovered ? 'translateY(-3px)' : 'translateY(0)',
       }}
     >
-      {/* Imagen */}
-      <div style={{ position: 'relative', height: '200px', overflow: 'hidden' }}>
+      {/* Imagen — clickeable para ver detalle */}
+      <div
+        onClick={() => navigate(`/viaje/${viaje._id}`)}
+        style={{ position: 'relative', height: '200px', overflow: 'hidden', cursor: 'pointer' }}
+      >
         <img
           src={imagenUrl}
           alt={`Foto de ${titulo}`}
@@ -125,11 +128,15 @@ export default function TarjetaViaje({ viaje, onDelete, onEliminar }: ViajeProps
 
       {/* Contenido */}
       <div style={{ padding: '18px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-        <h3 style={{
-          fontFamily: 'Syne, sans-serif', fontWeight: 700,
-          fontSize: '1.05rem', color: titleColor,
-          margin: '0 0 8px 0', lineHeight: 1.3, transition: 'color 0.3s',
-        }}>
+        <h3
+          onClick={() => navigate(`/viaje/${viaje._id}`)}
+          style={{
+            fontFamily: 'Syne, sans-serif', fontWeight: 700,
+            fontSize: '1.05rem', color: titleColor,
+            margin: '0 0 8px 0', lineHeight: 1.3, transition: 'color 0.3s',
+            cursor: 'pointer',
+          }}
+        >
           {titulo}
         </h3>
 

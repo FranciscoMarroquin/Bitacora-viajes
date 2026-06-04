@@ -8,7 +8,8 @@ import path from 'path';
 
 // Importamos la aduana y rutas de la Bitácora de Viajes
 import viajesRoutes from './routes/viajes';
-import authRoutes from './routes/auth'; // 🚨 NUEVO: Asegúrate de tener este archivo creado
+import authRoutes from './routes/auth';
+import adminRoutes from './routes/admin';
 
 console.log('⚡ [2/3] Dependencias cargadas. Leyendo bóveda .env...');
 dotenv.config();
@@ -31,8 +32,9 @@ app.use(express.json());
 app.use('/uploads', express.static(path.resolve('./uploads')));
 
 // Rutas Oficiales de la Bitácora
-app.use('/api/viajes', viajesRoutes); 
-app.use('/api/auth', authRoutes); // 🚨 NUEVO: Montamos el Login/Registro
+app.use('/api/viajes', viajesRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminRoutes);
 
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/bitacora_viajes';
