@@ -16,14 +16,18 @@ dotenv.config();
 const app = express();
 
 // Middlewares Globales
-app.use(helmet());
+// crossOriginResourcePolicy:'same-origin' (default de Helmet) bloquea imágenes
+// cuando el frontend corre en un origen distinto al backend.
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+}));
 app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:5173',
   credentials: true
 }));
 app.use(express.json());
 
-// 🚨 NUEVO: Exponer la carpeta de fotos de Multer para que el Frontend las pueda ver
+// Servir archivos subidos por Multer — accesibles cross-origin para el frontend
 app.use('/uploads', express.static(path.resolve('./uploads')));
 
 // Rutas Oficiales de la Bitácora

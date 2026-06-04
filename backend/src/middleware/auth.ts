@@ -13,7 +13,7 @@ export default function auth(req: Request, res: Response, next: NextFunction) {
 
     try {
         // 3. Validar criptográficamente que el token fue firmado por tu servidor
-        const secret = process.env.JWT_SECRET || 'secreto_para_la_bitacora';
+        const secret = process.env.JWT_SECRET || 'secreto_desarrollo_bitacora';
         const payload = jwt.verify(token, secret);
         
         // 4. Inyectar los datos del usuario (autor) en la petición para que Zod y Mongoose los usen
