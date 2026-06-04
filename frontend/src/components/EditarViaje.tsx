@@ -49,10 +49,11 @@ export default function EditarViaje() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
-  const { data: viaje, isLoading } = useQuery<Viaje>({
+  const { data: viaje, isLoading, isError } = useQuery<Viaje>({
     queryKey: ['viaje', id],
     queryFn: () => travelService.getById(id!) as Promise<Viaje>,
     enabled: !!id,
+    retry: 1,
   });
 
   const { register, handleSubmit, formState: { isSubmitting, errors }, setValue, reset } =
@@ -129,6 +130,30 @@ export default function EditarViaje() {
     return (
       <div style={{ textAlign: 'center', padding: '60px', color: textSecondary }}>
         Cargando bitácora...
+      </div>
+    );
+  }
+
+  if (isError || !viaje) {
+    return (
+      <div style={{
+        textAlign: 'center', padding: '60px',
+        background: 'rgba(239,68,68,0.1)', borderRadius: '16px',
+        border: '1px solid rgba(239,68,68,0.3)',
+      }}>
+        <p style={{ color: '#fca5a5', fontWeight: 600, marginBottom: '16px' }}>
+          No se pudo cargar el viaje. Verifica que el servidor esté activo y que este viaje te pertenezca.
+        </p>
+        <button
+          onClick={() => navigate('/')}
+          style={{
+            padding: '10px 24px', background: 'rgba(239,68,68,0.2)',
+            color: '#fca5a5', border: '1px solid rgba(239,68,68,0.4)',
+            borderRadius: '8px', cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
+          }}
+        >
+          Volver al inicio
+        </button>
       </div>
     );
   }
