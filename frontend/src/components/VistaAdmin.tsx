@@ -37,8 +37,7 @@ export default function VistaAdmin() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>('viajes');
-
-  if (user?.role !== 'admin') return <Navigate to="/" replace />;
+  const isAdmin = user?.role === 'admin';
 
   const { data: viajes = [], isLoading: loadingViajes } = useQuery<AdminViaje[]>({
     queryKey: ['adminViajes'],
@@ -46,6 +45,7 @@ export default function VistaAdmin() {
       const { data } = await client.get<AdminViaje[]>('/admin/viajes');
       return data;
     },
+    enabled: isAdmin,
   });
 
   const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery<AdminUsuario[]>({
@@ -54,6 +54,7 @@ export default function VistaAdmin() {
       const { data } = await client.get<AdminUsuario[]>('/admin/usuarios');
       return data;
     },
+    enabled: isAdmin,
   });
 
   const eliminarViajeMutation = useMutation({
@@ -74,6 +75,8 @@ export default function VistaAdmin() {
     },
     onError: () => toast.error('Error al cambiar el rol.'),
   });
+
+  if (!isAdmin) return <Navigate to="/" replace />;
 
   const handleEliminarViaje = (id: string, destino: string) => {
     if (!window.confirm(`¿Eliminar "${destino}"? Esta acción no se puede deshacer.`)) return;
