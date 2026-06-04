@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Navbar from '../components/Navbar';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/useTheme';
 
 export default function LayoutPrincipal({ children }: { children: ReactNode }) {
   const { isDark } = useTheme();
