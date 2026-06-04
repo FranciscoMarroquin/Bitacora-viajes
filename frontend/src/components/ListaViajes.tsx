@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import clienteAxios from '../api/axiosClient';
+import { travelService } from '../services/travelService';
 import TarjetaViaje, { type Viaje } from './TarjetaViaje';
 
 // Skeleton card
@@ -27,18 +27,16 @@ const INSPIRACION = [
 
 export default function ListaViajes({ terminoBusqueda = '' }: { terminoBusqueda?: string }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
-  const { data: viajes = [], isLoading, error, refetch } = useQuery<Viaje[]>({
+  const { data: viajes = [], isLoading, error } = useQuery<Viaje[]>({
     queryKey: ['misViajes'],
-    queryFn: async () => {
-      const resp = await clienteAxios.get<Viaje[]>('/viajes');
-      return resp.data;
-    },
+    queryFn: () => travelService.getAll() as Promise<Viaje[]>,
   });
 
   const manejarEliminacion = async (id: string) => {
-    await clienteAxios.delete(`/viajes/${id}`);
-    await refetch();
+    await travelService.delete(id);
+    queryClient.invalidateQueries({ queryKey: ['misViajes'] });
   };
 
   const viajesFiltrados = useMemo(() => {

@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { z } from 'zod';
-import client from '../api/axiosClient';
 import { useTheme } from '../context/ThemeContext';
+import { travelService } from '../services/travelService';
 import type { Viaje } from './TarjetaViaje';
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
@@ -51,19 +51,18 @@ export default function EditarViaje() {
 
   const { data: viaje, isLoading } = useQuery<Viaje>({
     queryKey: ['viaje', id],
-    queryFn: async () => {
-      const { data } = await client.get<Viaje[]>('/viajes');
-      const found = data.find((v) => v._id === id);
-      if (!found) throw new Error('Viaje no encontrado');
-      return found;
-    },
+    queryFn: () => travelService.getById(id!) as Promise<Viaje>,
+    enabled: !!id,
   });
 
   const { register, handleSubmit, formState: { isSubmitting, errors }, setValue, reset } =
     useForm<FormValues>({ resolver: zodResolver(schema) });
 
-  // Pre-populate form once viaje loads
-  if (viaje && !isLoading) {
+  // Poblar el formulario cuando llegan los datos — solo una vez por carga de viaje.
+  // BUG ANTERIOR: estaba fuera de useEffect, se llamaba en cada render y podía
+  // resetear campos mientras el usuario escribía.
+  useEffect(() => {
+    if (!viaje) return;
     const fechaISO = viaje.date
       ? new Date(viaje.date).toISOString().split('T')[0]
       : (viaje.fechaVisita ?? '');
@@ -75,7 +74,7 @@ export default function EditarViaje() {
       },
       { keepDirtyValues: true },
     );
-  }
+  }, [viaje, reset]);
 
   const handleFile = (file: File) => {
     const dt = new DataTransfer();
@@ -93,9 +92,10 @@ export default function EditarViaje() {
       if (data.image && data.image.length > 0) {
         fd.append('image', data.image.item(0)!);
       }
-      await client.put(`/viajes/${id}`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      await travelService.update(id!, fd);
       toast.success('¡Bitácora actualizada con éxito!');
-      await queryClient.invalidateQueries({ queryKey: ['misViajes'] });
+      queryClient.invalidateQueries({ queryKey: ['misViajes'] });
+      queryClient.invalidateQueries({ queryKey: ['viaje', id] });
       navigate('/');
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Error al actualizar el viaje.');
